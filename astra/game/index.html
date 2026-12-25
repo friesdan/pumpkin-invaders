@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#130d31">
+    <title>Pumpkin Invaders · Moonblade</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+    <canvas id="sky"></canvas>
+    <canvas id="game" aria-label="Pumpkin Invaders arcade game"></canvas>
+    <main id="safe">
+        <section id="stage">
+            <header>
+                <div id="record"><svg viewBox="0 0 24 24"><path d="M3 6H21V8Q21 14 12 14Q3 14 3 8Z M12 15V20M7 21H17"/><path d="M7 3H17V10Q16 15 12 16Q7 15 7 10Z" fill="currentColor"/></svg><div>BEST <b id="best">0</b></div></div>
+                <div id="stats" hidden>
+                    <b id="score">0</b>
+                    <span id="life"></span>
+                </div>
+                <div id="level" hidden></div>
+                <button id="mute" aria-label="Mute sound">
+                    <svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path id="volume" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg>
+                </button>
+                <button id="pause" hidden aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 6V18M16 6V18"/></svg></button>
+            </header>
+            <div id="hud" hidden>
+                <div id="progress"><i></i></div>
+                <div id="boss"></div>
+                <div id="combo"></div>
+                <div id="banner"></div>
+                <div id="gear"></div>
+                <div id="charge"><i></i></div>
+                <div id="hint"></div>
+            </div>
+            <section id="menu">
+                <h1>PUMPKIN<br>INVADERS</h1>
+                <div id="edition">MOONBLADE</div>
+                <div id="result"></div>
+                <button id="start"><svg viewBox="0 0 24 24"><path d="M5 3L21 12L5 21Z" fill="currentColor"/></svg><span id="action">PLAY</span></button>
+                <div id="guide"></div>
+            </section>
+        </section>
+    </main>
+    <div id="error" hidden role="alert"></div>
+    <script type="module" src="./src/main.js"></script>
+</body>
+</html>
