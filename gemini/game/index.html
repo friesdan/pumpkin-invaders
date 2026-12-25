@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#090517">
+    <title>Pumpkin Invaders</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎃</text></svg>">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        }
+    }
+    </script>
+
+    <style>
+        :root {
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-left: env(safe-area-inset-left, 0px);
+            --safe-right: env(safe-area-inset-right, 0px);
+            --accent: #ff7a18;
+            --gold: #ffd24c;
+            --violet: #9e6dff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+            background: #090517;
+            color: #fff6e6;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+            touch-action: none;
+        }
+
+        #gameCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Top Arcade HUD */
+        #hudBar {
+            position: fixed;
+            top: calc(var(--safe-top) + 8px);
+            left: calc(var(--safe-left) + 12px);
+            right: calc(var(--safe-right) + 12px);
+            z-index: 20;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .hud-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .hud-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hud-chip {
+            background: rgba(15, 8, 34, 0.72);
+            border: 1px solid rgba(255, 160, 64, 0.34);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 12px;
+            padding: 5px 10px;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.05;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        .hud-label {
+            font-size: 9px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(255, 206, 145, 0.72);
+            font-weight: 700;
+        }
+
+        .hud-value {
+            font-size: 16px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: #fff8eb;
+            text-shadow: 0 0 10px rgba(255, 122, 24, 0.45);
+        }
+
+        .icon-btn {
+            pointer-events: auto;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 180, 96, 0.4);
+            background: rgba(18, 10, 40, 0.78);
+            color: #fff4df;
+            font-size: 16px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+            transition: transform 0.1s ease;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Shield Bar */
+        .shield-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .shield-track {
+            flex: 1;
+            max-width: 210px;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(12, 6, 28, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            overflow: hidden;
+        }
+
+        #shieldFill {
+            width: 100%;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #1fd168, #5eff9a);
+            transition: width 0.14s ease-out;
+        }
+
+        #livesVal {
+            font-size: 14px;
+            letter-spacing: 1px;
+            filter: drop-shadow(0 0 6px rgba(162, 108, 255, 0.7));
+        }
+
+        /* Active Power-Up Pills */
+        #powerBar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .pill {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(10, 5, 24, 0.8);
+            border: 1px solid var(--c, #00f0ff);
+            color: var(--c, #00f0ff);
+            box-shadow: 0 0 12px color-mix(in srgb, var(--c, #00f0ff) 35%, transparent);
+        }
+
+        /* Boss Health Bar */
+        #bossHud {
+            position: fixed;
+            top: calc(var(--safe-top) + 96px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(88vw, 420px);
+            z-index: 20;
+            pointer-events: none;
+            text-align: center;
+        }
+
+        #bossName {
+            font-size: 14px;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            color: #ffe27a;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85), 0 0 12px rgba(255, 132, 0, 0.65);
+        }
+
+        #bossSub {
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255, 224, 182, 0.78);
+            margin-bottom: 4px;
+        }
+
+        .boss-track {
+            width: 100%;
+            height: 11px;
+            border-radius: 999px;
+            background: rgba(15, 6, 30, 0.84);
+            border: 1.5px solid rgba(255, 200, 90, 0.6);
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+        }
+
+        #bossFill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff2a55, #ff7a18, #ffd24c);
+            transition: width 0.08s linear;
+        }
+
+        /* Combo Toast */
+        #comboToast {
+            position: fixed;
+            top: calc(var(--safe-top) + 148px);
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            pointer-events: none;
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            color: #ffe46b;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9), 0 0 18px rgba(255, 128, 0, 0.85);
+            white-space: nowrap;
+        }
+
+        #comboToast.pop {
+            animation: comboPop 0.24s ease-out;
+        }
+
+        @keyframes comboPop {
+            0% { transform: translateX(-50%) scale(1.38); }
+            100% { transform: translateX(-50%) scale(1); }
+        }
+
+        /* Wave / Power Banner */
+        #banner {
+            position: fixed;
+            top: 38%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 25;
+            pointer-events: none;
+            text-align: center;
+            width: min(90vw, 480px);
+        }
+
+        #bannerTitle {
+            font-size: clamp(24px, 7vw, 40px);
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            color: #fff3d6;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9), 0 0 22px rgba(255, 118, 20, 0.85);
+        }
+
+        #bannerSub {
+            margin-top: 4px;
+            font-size: clamp(12px, 3.6vw, 16px);
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #ffd070;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Subtle One-Thumb Apron Hint */
+        #thumbHint {
+            position: fixed;
+            bottom: calc(var(--safe-bottom) + 18px);
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 15;
+            pointer-events: none;
+            padding: 8px 18px;
+            border-radius: 999px;
+            background: rgba(14, 7, 32, 0.62);
+            border: 1px solid rgba(255, 174, 82, 0.35);
+            color: rgba(255, 224, 178, 0.9);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+            animation: gentlePulse 2.2s ease-in-out infinite;
+        }
+
+        @keyframes gentlePulse {
+            0%, 100% { opacity: 0.65; }
+            50% { opacity: 1; }
+        }
+
+        /* Full-Screen Overlays (Title, Pause, Game Over, WebGL Fallback) */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: calc(var(--safe-top) + 34px) calc(var(--safe-right) + 20px) calc(var(--safe-bottom) + 34px) calc(var(--safe-left) + 20px);
+            text-align: center;
+        }
+
+        .overlay.scrim {
+            background: radial-gradient(circle at 50% 42%, rgba(16, 7, 38, 0.72), rgba(7, 3, 18, 0.9));
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .title-hero {
+            margin-top: 4vh;
+        }
+
+        .eyebrow {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: #ffca72;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+            margin-bottom: 6px;
+        }
+
+        .game-title {
+            font-size: clamp(36px, 11vw, 68px);
+            font-weight: 950;
+            line-height: 0.95;
+            letter-spacing: 0.03em;
+            background: linear-gradient(180deg, #fff5d6 0%, #ffb53b 48%, #ff5a14 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 5px 18px rgba(255, 96, 16, 0.6));
+        }
+
+        .title-bottom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            max-width: 340px;
+            margin-bottom: 2vh;
+        }
+
+        .cta-btn {
+            width: 100%;
+            max-width: 280px;
+            padding: 16px 28px;
+            border-radius: 18px;
+            border: 2px solid #ffd56b;
+            background: linear-gradient(180deg, #ff8d1e 0%, #e0460b 100%);
+            color: #fffaf0;
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 94, 16, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            transition: transform 0.12s ease;
+        }
+
+        .cta-btn:active {
+            transform: scale(0.95);
+        }
+
+        .cta-btn.secondary {
+            background: rgba(24, 13, 52, 0.85);
+            border-color: rgba(190, 152, 255, 0.55);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+            font-size: 16px;
+            padding: 13px 24px;
+        }
+
+        .meta-line {
+            font-size: 13px;
+            font-weight: 700;
+            color: rgba(255, 224, 178, 0.88);
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+        }
+
+        .meta-line strong {
+            color: #ffd56b;
+        }
+
+        .card {
+            width: min(88vw, 350px);
+            background: rgba(15, 8, 34, 0.84);
+            border: 1.5px solid rgba(255, 168, 72, 0.42);
+            border-radius: 22px;
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 16px 46px rgba(0, 0, 0, 0.65);
+        }
+
+        .card h2 {
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            color: #ffcf66;
+        }
+
+        .stats-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 4px 0;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 180, 96, 0.2);
+            border-radius: 12px;
+            padding: 10px 6px;
+        }
+
+        .stat-box .hud-value {
+            font-size: 18px;
+            margin-top: 2px;
+        }
+
+        #newBestBadge {
+            background: linear-gradient(90deg, #ff8800, #ffd24c);
+            color: #210b00;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        .top-corner-mute {
+            position: fixed;
+            top: calc(var(--safe-top) + 12px);
+            right: calc(var(--safe-right) + 12px);
+            z-index: 35;
+        }
+
+        /* Damage & Low-Shield Screen Edge Vignette */
+        #damageVignette {
+            position: fixed;
+            inset: 0;
+            z-index: 12;
+            pointer-events: none;
+            opacity: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 24, 52, 0) 56%, rgba(255, 24, 52, 0.72) 100%);
+        }
+
+        /* 3D-Projected Floating Score Popups */
+        #floatLayer {
+            position: fixed;
+            inset: 0;
+            z-index: 18;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .float-pop {
+            position: absolute;
+            top: 0;
+            left: 0;
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95), 0 0 10px rgba(255, 140, 24, 0.7);
+            will-change: transform, opacity;
+            white-space: nowrap;
+        }
+
+        .float-pop.big {
+            font-size: 20px;
+            letter-spacing: 0.06em;
+        }
+
+        /* Compact HUD for landscape iPhone / short viewports */
+        @media (max-height: 480px) {
+            .hud-chip {
+                padding: 3px 8px;
+                border-radius: 9px;
+            }
+            .hud-value {
+                font-size: 13px;
+            }
+            .icon-btn {
+                width: 32px;
+                height: 32px;
+                font-size: 14px;
+            }
+            #bossHud {
+                top: calc(var(--safe-top) + 52px);
+                width: min(62vw, 340px);
+            }
+            #comboToast {
+                top: calc(var(--safe-top) + 96px);
+                font-size: 15px;
+            }
+            .overlay {
+                padding-top: calc(var(--safe-top) + 14px);
+                padding-bottom: calc(var(--safe-bottom) + 14px);
+            }
+            .title-hero {
+                margin-top: 0;
+            }
+            .game-title {
+                font-size: clamp(28px, 8vh, 46px);
+            }
+            .cta-btn {
+                padding: 11px 22px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas" aria-label="Pumpkin Invaders 3D Game"></canvas>
+    <div id="damageVignette" aria-hidden="true"></div>
+    <div id="floatLayer" aria-hidden="true"></div>
+
+    <!-- Persistent Mute Button (works on title, gameplay, pause & game over) -->
+    <button id="muteBtn" class="icon-btn top-corner-mute" type="button" aria-label="Mute sound">🔊</button>
+
+    <!-- Gameplay HUD -->
+    <div id="hudBar" class="hidden">
+        <div class="hud-row">
+            <div class="hud-group">
+                <div class="hud-chip">
+                    <span class="hud-label">Score</span>
+                    <span id="scoreVal" class="hud-value">0</span>
+                </div>
+                <div class="hud-chip">
+                    <span class="hud-label">Wave</span>
+                    <span id="levelVal" class="hud-value">1</span>
+                </div>
+                <div class="hud-chip">
+                    <span class="hud-label">Best</span>
+                    <span id="bestVal" class="hud-value">0</span>
+                </div>
+            </div>
+            <div class="hud-group" style="margin-right: 46px;">
+                <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause game">❚❚</button>
+            </div>
+        </div>
+        <div class="shield-row">
+            <span id="livesVal">🦇🦇🦇</span>
+            <div class="shield-track" aria-label="Shield energy">
+                <div id="shieldFill"></div>
+            </div>
+        </div>
+        <div id="powerBar"></div>
+    </div>
+
+    <!-- Boss Health Bar -->
+    <div id="bossHud" class="hidden">
+        <div id="bossName">THE PUMPKIN KING</div>
+        <div id="bossSub">Lord of the Harvest Patch</div>
+        <div class="boss-track">
+            <div id="bossFill"></div>
+        </div>
+    </div>
+
+    <div id="comboToast" class="hidden">3x CARVE!</div>
+
+    <div id="banner" class="hidden">
+        <div id="bannerTitle">WAVE 1</div>
+        <div id="bannerSub">Carve them open!</div>
+    </div>
+
+    <div id="thumbHint" class="hidden">◀ Drag thumb below ship to steer &amp; fire ▶</div>
+
+    <!-- Title Screen Overlay (Live 3D Moonlit Orchard behind!) -->
+    <div id="titleOverlay" class="overlay">
+        <div class="title-hero">
+            <div class="eyebrow">Moonlit Harvest Edition</div>
+            <h1 class="game-title">PUMPKIN<br>INVADERS</h1>
+        </div>
+        <div class="title-bottom">
+            <button id="playBtn" class="cta-btn" type="button">Carve Now</button>
+            <div class="meta-line">Best Score: <strong id="titleBest">0</strong></div>
+            <div class="meta-line" style="font-size: 11px; opacity: 0.78;">
+                Touch &amp; drag with one thumb • Desktop: A/D or Arrows + Space
+            </div>
+        </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pauseOverlay" class="overlay scrim hidden">
+        <div class="card">
+            <h2>PAUSED</h2>
+            <button id="resumeBtn" class="cta-btn" type="button">Resume</button>
+            <button id="restartPauseBtn" class="cta-btn secondary" type="button">Restart Run</button>
+            <div class="meta-line" style="font-size: 12px; opacity: 0.75;">Press P or Esc to resume</div>
+        </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameOverOverlay" class="overlay scrim hidden">
+        <div class="card">
+            <h2>HARVEST OVER</h2>
+            <div id="newBestBadge" class="hidden">NEW BEST SCORE!</div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="hud-label">Score</div>
+                    <div id="finalScore" class="hud-value">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="hud-label">Wave</div>
+                    <div id="finalLevel" class="hud-value">1</div>
+                </div>
+                <div class="stat-box">
+                    <div class="hud-label">Best</div>
+                    <div id="finalBest" class="hud-value">0</div>
+                </div>
+            </div>
+            <button id="restartOverBtn" class="cta-btn" type="button">Play Again</button>
+        </div>
+    </div>
+
+    <!-- WebGL Unavailable Fallback -->
+    <div id="webglFallback" class="overlay scrim hidden">
+        <div class="card">
+            <h2>WebGL Required</h2>
+            <p class="meta-line" style="line-height: 1.5;">
+                Your browser could not start 3D WebGL graphics. Please enable WebGL or open this page in Safari, Chrome, or Firefox.
+            </p>
+        </div>
+    </div>
+
+    <script type="module" src="./src/game.js"></script>
+</body>
+</html>
