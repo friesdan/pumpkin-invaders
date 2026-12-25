@@ -20,7 +20,7 @@ export const PALETTES = [
 const PAL_KEYS = ['haze', 'top', 'mid', 'moon', 'soilA', 'soilB', 'amb', 'sun'];
 
 const SKY_VS = /* glsl */`
-void main(){ gl_Position = vec4(position.xy, 1.0, 1.0); }
+void main(){ gl_Position = vec4(position.xy, 0.5, 1.0); }
 `;
 
 const SKY_FS = /* glsl */`

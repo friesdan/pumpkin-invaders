@@ -205,6 +205,8 @@ html, body {
 @keyframes tap { 50% { transform: scale(1.08); opacity: 0.72; } }
 .how { margin-top: 14px; font-size: 12.5px; line-height: 1.6; letter-spacing: 0.6px; font-weight: 700; color: rgba(225,232,255,0.92); text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
 .how b { color: var(--gold); font-weight: 900; }
+.how .keys { display: none; }
+@media (hover: hover) and (pointer: fine) { .how .keys { display: inline; } }
 .bestline { margin-top: 12px; margin-bottom: 4vh; font-size: 12px; letter-spacing: 2.5px; color: rgba(225,232,255,0.8); text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
 
 #pause, #over { background: rgba(6,5,26,0.66); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
@@ -297,7 +299,7 @@ html, body {
     <div class="tag">CARVE THE NIGHT</div>
     <div class="spacer"></div>
     <div class="tap" id="tapStart">TAP TO FLY</div>
-    <div class="how"><b>Drag</b> anywhere to fly &middot; hold to throw knives<br>Carve their faces &middot; catch the <b>candle flames</b></div>
+    <div class="how"><b>Drag</b> anywhere to fly &middot; hold to throw knives<br>Carve their faces &middot; catch the <b>candle flames</b><span class="keys"><br>Keys: <b>&larr; &rarr;</b> or <b>A D</b> fly &middot; <b>Space</b> knives &middot; <b>Shift</b> screech &middot; <b>P</b> pause</span></div>
     <div class="bestline" id="titleBest">BEST 0</div>
   </div>
 

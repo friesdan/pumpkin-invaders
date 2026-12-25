@@ -115,7 +115,7 @@ void main(){
   vec3 V = normalize(cameraPosition - vW);
   float d = max(dot(N, uMoonDir), 0.0);
   vec3 col = vCol * uTint * (uAmb + uMoonCol * d);
-  float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+  float rim = pow(clamp(1.0 - dot(N, V), 0.0, 1.0), 3.0);
   col += uMoonCol * rim * uRim;
   col += uEmit;
   col = mix(col, vec3(1.0), uFlash);

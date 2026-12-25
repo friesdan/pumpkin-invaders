@@ -101,7 +101,7 @@ uniform float uHit;
 varying vec3 vN;
 varying vec3 vV;
 void main(){
-  float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.4);
+  float f = pow(clamp(1.0 - abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0), 2.4);
   gl_FragColor = vec4(uColor * (f * uAlpha + uHit * (0.25 + f)), 1.0);
 }
 `;

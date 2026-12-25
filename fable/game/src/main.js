@@ -174,7 +174,7 @@ export function boot() {
 
   // ---------------------------------------------------------------- loop
   let last = performance.now();
-  let frames = 0, acc = 0, accN = 0, bad = 0, errors = 0;
+  let frames = 0, acc = 0, accN = 0, bad = 0, errors = 0, droppedFrom = 0, govern = true;
   let firstFrame = false;
 
   function loop(now) {
@@ -200,20 +200,35 @@ export function boot() {
       window.__booted = true;
       const l = document.getElementById('loading');
       if (l) { l.classList.add('gone'); setTimeout(() => l.remove(), 700); }
+      // the game is drawing, so any start-up warning shown earlier was a false alarm
+      const ft = document.getElementById('fatal');
+      if (ft) ft.classList.add('hidden');
     }
-    // frame-rate governor
+    // frame-rate governor: step the effects down when frames run long. If a
+    // step down does not help (e.g. iOS Low Power Mode caps at 30 fps) undo it.
     frames++;
-    if (frames > 90 && !game.paused && raw < 0.25) {
+    if (govern && frames > 90 && !game.paused && raw < 0.25) {
       acc += raw; accN++;
       if (accN >= 75) {
         const avg = acc / accN;
         acc = 0; accN = 0;
-        if (avg > 0.0215) bad++; else bad = Math.max(0, bad - 1);
-        if (bad >= 2 && tier < TIERS.length - 1) {
-          tier++;
+        if (droppedFrom > 0) {
+          if (avg > droppedFrom * 0.88) {
+            tier = Math.max(0, tier - 1);
+            govern = false;
+            applyTier();
+          }
+          droppedFrom = 0;
           bad = 0;
-          frames = 30;
-          applyTier();
+        } else {
+          if (avg > 0.0215) bad++; else bad = Math.max(0, bad - 1);
+          if (bad >= 2 && tier < TIERS.length - 1) {
+            droppedFrom = avg;
+            tier++;
+            bad = 0;
+            frames = 30;
+            applyTier();
+          }
         }
       }
     }

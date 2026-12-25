@@ -153,7 +153,7 @@ void main(){
   vec3 N = normalize(vN);
   vec3 V = normalize(cameraPosition - vW);
   float diff = max(dot(N, uMoonDir), 0.0);
-  float rim = pow(1.0 - max(dot(N, V), 0.0), 2.6);
+  float rim = pow(clamp(1.0 - dot(N, V), 0.0, 1.0), 2.6);
   float isStem = step(0.5, vPart);
 
   // skin

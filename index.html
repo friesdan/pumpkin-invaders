@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script id="random-start">
+// A fresh visit to the home page opens a random version. Clicking a tab, reloading, or a link with ?... or #... does not.
+(function () {
+    var other = false, seen = false;
+    try { seen = sessionStorage.getItem('pi-landed'); sessionStorage.setItem('pi-landed', '1'); } catch (e) { return; }
+    try { other = document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+    if (seen || other || location.search || location.hash || /bot|crawl|spider|preview/i.test(navigator.userAgent)) return;
+    var all = ['', 'opus/', 'gemini/', 'astra/', 'fable/'], pick = all[Math.floor(Math.random() * all.length)];
+    if (pick) location.replace(pick);
+})();
+</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
