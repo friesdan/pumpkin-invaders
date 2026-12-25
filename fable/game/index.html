@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pumpkin Invaders">
+<meta name="theme-color" content="#0b0a24">
+<meta name="format-detection" content="telephone=no">
+<title>Pumpkin Invaders: Carve the Night</title>
+<meta name="description" content="A moonlit arcade shooter. Fly the bat, carve the pumpkins, let the light out.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a24'/%3E%3Cellipse cx='32' cy='36' rx='22' ry='18' fill='%23ff7a14'/%3E%3Crect x='29' y='12' width='6' height='9' rx='2' fill='%23486a26'/%3E%3Cpath d='M18 30l10 0-5-8zM36 30l10 0-5-8zM20 40q12 12 24 0l-4 0-4 4-4-4-4 4-4-4z' fill='%23ffe27a'/%3E%3C/svg%3E">
+<style>
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --orange: #ff8a1f;
+  --gold: #ffd76a;
+  --moon: #dfe6ff;
+  --ink: #0b0a24;
+  --round: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  overflow: hidden; overscroll-behavior: none;
+  background: var(--ink); color: #fff;
+  font-family: var(--round); font-weight: 800;
+  touch-action: none;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+#stage { position: fixed; inset: 0; overflow: hidden; touch-action: none; }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#vignette {
+  position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: radial-gradient(ellipse 85% 72% at 50% 48%, rgba(0,0,0,0) 55%, rgba(3,2,16,0.55) 100%);
+}
+#touch { position: absolute; inset: 0; z-index: 2; touch-action: none; cursor: grab; }
+#pops, #banner, #flash, #hint { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.hidden { display: none !important; }
+
+/* ---------- floating text ---------- */
+.pop {
+  position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap;
+  transform: translate(-50%, -50%); font-size: 17px; font-weight: 900; color: var(--gold);
+  text-shadow: 0 2px 0 rgba(20,8,40,0.9), 0 0 10px rgba(255,150,40,0.7);
+  will-change: transform, opacity;
+}
+.pop.go { animation: popUp 0.85s cubic-bezier(.2,.8,.3,1) forwards; }
+.pop.big { font-size: 24px; color: #fff; text-shadow: 0 2px 0 #3a1260, 0 0 16px rgba(255,120,40,0.95); }
+.pop.go.big { animation-duration: 1.15s; }
+.pop.cyan { color: #8ff0ff; text-shadow: 0 2px 0 rgba(8,20,50,0.9), 0 0 12px rgba(80,220,255,0.9); }
+.pop.pink { color: #ff9ac0; text-shadow: 0 2px 0 rgba(40,8,30,0.9), 0 0 12px rgba(255,80,140,0.9); }
+.pop.bark {
+  font-size: 15px; color: #1a0f33; background: #fff6dc; padding: 6px 11px 7px; border-radius: 14px;
+  text-shadow: none; box-shadow: 0 3px 0 rgba(20,8,40,0.55), 0 0 18px rgba(255,220,150,0.5); letter-spacing: 0.3px;
+}
+.pop.bark::after {
+  content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -7px;
+  border: 7px solid transparent; border-top-color: #fff6dc; border-bottom: 0;
+}
+.pop.go.bark { animation: bark 1.9s ease-out forwards; }
+@keyframes popUp {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.5); }
+  15% { opacity: 1; transform: translate(-50%, -70%) scale(1.25); }
+  30% { transform: translate(-50%, -90%) scale(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -190%) scale(0.95); }
+}
+@keyframes bark {
+  0% { opacity: 0; transform: translate(-50%, -60%) scale(0.3) rotate(-6deg); }
+  9% { opacity: 1; transform: translate(-50%, -100%) scale(1.12) rotate(2deg); }
+  16% { transform: translate(-50%, -100%) scale(1) rotate(0deg); }
+  82% { opacity: 1; transform: translate(-50%, -104%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -130%) scale(0.9); }
+}
+
+/* ---------- banner ---------- */
+#banner { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 30vh; text-align: center; }
+#bannerBig {
+  font-size: clamp(30px, 10.5vw, 62px); line-height: 1.02; font-weight: 900; letter-spacing: 1px; padding: 0 14px;
+  color: #fff; opacity: 0;
+  text-shadow: 0 3px 0 #3a1260, 0 6px 0 rgba(10,4,30,0.6), 0 0 26px rgba(255,130,40,0.9);
+}
+#bannerSub { margin-top: 10px; font-size: clamp(13px, 4vw, 20px); color: var(--gold); opacity: 0; letter-spacing: 2px; padding: 0 20px;
+  text-shadow: 0 2px 0 rgba(10,4,30,0.8), 0 0 12px rgba(255,160,60,0.6); }
+#banner.show #bannerBig { animation: bannerIn var(--dur, 1.8s) cubic-bezier(.2,.9,.25,1) forwards; }
+#banner.show #bannerSub { animation: bannerIn var(--dur, 1.8s) cubic-bezier(.2,.9,.25,1) 0.12s forwards; }
+#banner.boss #bannerBig { color: #ffe9d0; text-shadow: 0 3px 0 #7a0f2a, 0 6px 0 rgba(10,4,30,0.6), 0 0 30px rgba(255,60,80,0.95); }
+#banner.boss #bannerSub { color: #ffb3c4; }
+@keyframes bannerIn {
+  0% { opacity: 0; transform: scale(2.2); filter: blur(6px); }
+  12% { opacity: 1; transform: scale(0.94); filter: blur(0); }
+  18% { transform: scale(1.03); }
+  24% { transform: scale(1); }
+  82% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.08) translateY(-12px); }
+}
+#flash { background: #fff; opacity: 0; }
+#flash.go { animation: flash var(--dur, 0.5s) ease-out forwards; }
+@keyframes flash { 0% { opacity: var(--amt, 0.8); } 100% { opacity: 0; } }
+
+/* ---------- drag hint ---------- */
+#hint { display: flex; align-items: flex-end; justify-content: center; padding-bottom: calc(var(--sab) + 9vh); opacity: 0; transition: opacity 0.5s; }
+#hint.show { opacity: 1; }
+#hint div { display: flex; align-items: center; gap: 12px; font-size: 14px; letter-spacing: 2px; color: rgba(225,232,255,0.85); text-shadow: 0 2px 6px rgba(0,0,0,0.7); }
+#hint i { font-style: normal; font-size: 20px; animation: nudge 1s ease-in-out infinite; }
+#hint i:last-child { animation-direction: reverse; }
+@keyframes nudge { 0%,100% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+
+/* ---------- HUD ---------- */
+#hud { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+#topL { position: absolute; left: calc(var(--sal) + 12px); top: calc(var(--sat) + 9px); }
+#score { font-size: 28px; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: 0.5px;
+  text-shadow: 0 2px 0 rgba(20,8,50,0.85), 0 0 14px rgba(255,150,50,0.55); }
+#best { margin-top: 3px; font-size: 10.5px; letter-spacing: 1.6px; color: rgba(215,222,255,0.75); text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+#vitals { margin-top: 8px; display: flex; align-items: center; gap: 7px; }
+#shield { position: relative; width: 104px; height: 11px; border-radius: 6px; background: rgba(8,10,40,0.6); box-shadow: inset 0 0 0 1.5px rgba(150,225,255,0.55); overflow: hidden; }
+#shieldFill { position: absolute; inset: 0; transform-origin: left center; border-radius: 6px; background: linear-gradient(90deg, #2fb8ff, #9ff3ff); transition: transform 0.15s; }
+#shield.low #shieldFill { background: linear-gradient(90deg, #ff3b5c, #ff9a6a); animation: pulse 0.5s infinite; }
+@keyframes pulse { 50% { opacity: 0.45; } }
+#lives { display: flex; gap: 3px; }
+#lives svg { width: 21px; height: 13px; fill: #ffb347; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.7)); }
+#combo { position: absolute; right: calc(var(--sar) + 12px); top: calc(var(--sat) + 55px); text-align: right; opacity: 0; transition: opacity 0.25s; }
+#combo.on { opacity: 1; }
+#comboX { font-size: 26px; font-weight: 900; color: var(--gold); display: inline-block; text-shadow: 0 2px 0 #5a1a70, 0 0 14px rgba(255,170,50,0.9); }
+#comboX.bump { animation: bump 0.28s ease-out; }
+@keyframes bump { 0% { transform: scale(1.7) rotate(-8deg); } 100% { transform: scale(1) rotate(0); } }
+#comboN { display: block; font-size: 9.5px; letter-spacing: 1.5px; color: rgba(255,225,170,0.9); text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+#comboBar { display: block; margin: 3px 0 0 auto; width: 74px; height: 4px; border-radius: 2px; background: rgba(8,10,40,0.6); overflow: hidden; }
+#comboBar b { display: block; width: 100%; height: 100%; background: var(--gold); transform-origin: left center; }
+
+#topC { position: absolute; left: 50%; top: calc(var(--sat) + 11px); transform: translateX(-50%); text-align: center; }
+#wave { font-size: 12px; letter-spacing: 2.5px; color: rgba(225,232,255,0.92); text-shadow: 0 1px 4px rgba(0,0,0,0.85); white-space: nowrap; }
+#pips { margin-top: 5px; display: flex; gap: 5px; justify-content: center; }
+#pips i { width: 7px; height: 7px; border-radius: 50%; background: rgba(215,222,255,0.28); }
+#pips i.done { background: var(--orange); }
+#pips i.now { background: #fff; box-shadow: 0 0 8px #fff; }
+#pips i.bossPip { border-radius: 2px; transform: rotate(45deg); }
+
+#topR { position: absolute; right: calc(var(--sar) + 9px); top: calc(var(--sat) + 7px); display: flex; gap: 8px; pointer-events: auto; }
+.rbtn {
+  width: 42px; height: 42px; border-radius: 50%; border: 0; display: grid; place-items: center;
+  background: rgba(14,12,50,0.5); box-shadow: inset 0 0 0 1.5px rgba(215,222,255,0.35);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  color: #fff; touch-action: none; cursor: pointer; font: inherit;
+}
+.rbtn:active { transform: scale(0.9); }
+.rbtn svg { width: 20px; height: 20px; fill: #eef1ff; pointer-events: none; }
+#btnMute .off { display: none; }
+#btnMute.muted .on { display: none; }
+#btnMute.muted .off { display: block; }
+
+#bossBar { position: absolute; left: 50%; top: calc(var(--sat) + 112px); width: min(74vw, 360px); transform: translateX(-50%); text-align: center; opacity: 0; transition: opacity 0.4s; }
+#bossBar.on { opacity: 1; }
+#bossName { font-size: 13px; letter-spacing: 2px; color: #ffe1d0; text-shadow: 0 2px 0 rgba(60,8,24,0.9), 0 0 12px rgba(255,60,80,0.8); white-space: nowrap; }
+#bossTrack { position: relative; margin-top: 4px; height: 10px; border-radius: 5px; background: rgba(8,6,30,0.65); box-shadow: inset 0 0 0 1.5px rgba(255,190,170,0.5); overflow: hidden; }
+#bossFill { position: absolute; inset: 0; transform-origin: left center; background: linear-gradient(90deg, #ff3b5c, #ffb347); transition: transform 0.12s; }
+#bossTrack u { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgba(10,6,30,0.8); }
+
+#botL { position: absolute; left: calc(var(--sal) + 12px); bottom: calc(var(--sab) + 14px); display: flex; flex-direction: column-reverse; gap: 5px; align-items: flex-start; }
+.pill { position: relative; min-width: 96px; padding: 4px 10px 7px; border-radius: 9px; font-size: 10.5px; letter-spacing: 1.4px; background: rgba(10,8,40,0.6); box-shadow: inset 0 0 0 1.5px var(--c, #fff); color: var(--c, #fff); text-shadow: 0 1px 2px rgba(0,0,0,0.6); overflow: hidden; }
+.pill b { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--c, #fff); transform-origin: left center; }
+
+#btnScreech {
+  position: absolute; right: calc(var(--sar) + 12px); bottom: calc(var(--sab) + 14px);
+  width: 76px; height: 76px; border-radius: 50%; border: 0; pointer-events: none;
+  background: rgba(14,12,50,0.5); color: rgba(215,222,255,0.55); font: inherit; touch-action: none;
+  display: grid; place-items: center; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+#btnScreech svg.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+#btnScreech circle { fill: none; stroke-width: 5; }
+#btnScreech .trk { stroke: rgba(215,222,255,0.22); }
+#btnScreech .arc { stroke: #8ff0ff; stroke-linecap: round; stroke-dasharray: 207.3; stroke-dashoffset: 207.3; }
+#btnScreech span { position: relative; font-size: 10px; letter-spacing: 1px; line-height: 1.15; text-align: center; }
+#btnScreech span svg { display: block; margin: 0 auto 2px; width: 30px; height: 18px; fill: currentColor; }
+#btnScreech.ready { pointer-events: auto; color: #0b0a24; background: radial-gradient(circle at 50% 40%, #e9fdff, #5fe3ff 70%); box-shadow: 0 0 22px rgba(110,230,255,0.9), 0 0 0 3px rgba(255,255,255,0.85); animation: ready 0.7s ease-in-out infinite; cursor: pointer; }
+#btnScreech.ready .arc { stroke: #fff; }
+@keyframes ready { 50% { transform: scale(1.09); } }
+
+/* ---------- overlays ---------- */
+.overlay {
+  position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(var(--sat) + 16px) calc(var(--sar) + 18px) calc(var(--sab) + 16px) calc(var(--sal) + 18px);
+  text-align: center; touch-action: none;
+}
+#title { justify-content: flex-start; padding-top: calc(var(--sat) + 13vh); background: linear-gradient(180deg, rgba(6,5,26,0.5) 0%, rgba(6,5,26,0) 46%, rgba(6,5,26,0) 68%, rgba(6,5,26,0.55) 100%); }
+.logo { font-weight: 900; line-height: 0.9; letter-spacing: 1px; transform: rotate(-3deg); }
+.logo span { display: block; }
+.logo .l1 { font-size: clamp(46px, 16.5vw, 104px);
+  background: linear-gradient(180deg, #fff3b0 8%, #ffb02e 48%, #ff5a12 92%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 0 #5a1466) drop-shadow(0 8px 0 rgba(10,4,30,0.55)) drop-shadow(0 0 22px rgba(255,120,30,0.75)); }
+.logo .l2 { font-size: clamp(38px, 13.6vw, 86px); margin-top: 2px;
+  background: linear-gradient(180deg, #ffffff 10%, #cfd8ff 55%, #8f8bff 95%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 0 #2a1a78) drop-shadow(0 8px 0 rgba(10,4,30,0.55)) drop-shadow(0 0 18px rgba(130,140,255,0.7)); }
+.tag { margin-top: 16px; font-size: clamp(12px, 3.9vw, 19px); letter-spacing: 6px; color: var(--gold); text-shadow: 0 2px 0 rgba(10,4,30,0.8), 0 0 14px rgba(255,170,60,0.7); }
+.spacer { flex: 1; }
+.tap { font-size: clamp(20px, 6.4vw, 32px); letter-spacing: 3px; animation: tap 1.1s ease-in-out infinite; text-shadow: 0 3px 0 #5a1466, 0 0 20px rgba(255,140,40,0.9); }
+@keyframes tap { 50% { transform: scale(1.08); opacity: 0.72; } }
+.how { margin-top: 14px; font-size: 12.5px; line-height: 1.6; letter-spacing: 0.6px; font-weight: 700; color: rgba(225,232,255,0.92); text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+.how b { color: var(--gold); font-weight: 900; }
+.bestline { margin-top: 12px; margin-bottom: 4vh; font-size: 12px; letter-spacing: 2.5px; color: rgba(225,232,255,0.8); text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+
+#pause, #over { background: rgba(6,5,26,0.66); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.panelTitle { font-size: clamp(34px, 11vw, 60px); font-weight: 900; letter-spacing: 2px; text-shadow: 0 3px 0 #5a1466, 0 0 24px rgba(255,130,40,0.85); }
+.panelSub { margin-top: 6px; font-size: 13px; letter-spacing: 3px; color: var(--gold); }
+.bigScore { margin-top: 16px; font-size: clamp(44px, 15vw, 84px); line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 4px 0 #5a1466, 0 0 26px rgba(255,150,50,0.8); }
+.newBest { margin-top: 8px; font-size: 15px; letter-spacing: 3px; color: #8ff0ff; text-shadow: 0 0 14px rgba(80,220,255,0.9); animation: tap 0.8s ease-in-out infinite; }
+.stats { margin-top: 12px; font-size: 12.5px; letter-spacing: 1.8px; line-height: 1.8; color: rgba(225,232,255,0.9); }
+.btnCol { margin-top: 22px; display: flex; flex-direction: column; gap: 11px; width: min(72vw, 290px); }
+.btn {
+  border: 0; border-radius: 16px; padding: 15px 16px; font: inherit; font-size: 17px; letter-spacing: 2.5px; color: #2a0f3a; cursor: pointer; touch-action: none;
+  background: linear-gradient(180deg, #ffe08a, #ff9a2e); box-shadow: 0 4px 0 #a8420c, 0 8px 18px rgba(0,0,0,0.45);
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #a8420c; }
+.btn.alt { color: #eef1ff; background: rgba(30,26,84,0.85); box-shadow: inset 0 0 0 2px rgba(215,222,255,0.4), 0 6px 14px rgba(0,0,0,0.4); }
+.tapAgain { margin-top: 22px; font-size: 19px; letter-spacing: 3px; opacity: 0; transition: opacity 0.4s; }
+.tapAgain.on { opacity: 1; animation: tap 1.1s ease-in-out infinite; }
+
+#fatal {
+  position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: 28px; text-align: center; background: radial-gradient(circle at 50% 35%, #2a1a66, #0b0a24 70%); font-weight: 700; line-height: 1.5;
+}
+#fatal h2 { font-size: 26px; color: var(--orange); font-weight: 900; }
+#fatal p { max-width: 420px; font-size: 15px; color: #dfe6ff; }
+#fatal small { max-width: 420px; font-size: 11px; color: rgba(223,230,255,0.55); word-break: break-word; }
+#loading { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: #0b0a24; color: var(--gold); font-size: 14px; letter-spacing: 4px; transition: opacity 0.5s; }
+#loading.gone { opacity: 0; pointer-events: none; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  #title { padding-top: calc(var(--sat) + 5vh); }
+  .logo .l1 { font-size: clamp(34px, 15vh, 70px); }
+  .logo .l2 { font-size: clamp(28px, 12vh, 58px); }
+  .tag { margin-top: 8px; letter-spacing: 4px; }
+  .how { margin-top: 6px; font-size: 11px; line-height: 1.4; }
+  .bestline { margin-bottom: 2vh; margin-top: 6px; }
+  #banner { padding-top: 22vh; }
+  #bannerBig { font-size: clamp(26px, 13vh, 54px); }
+  .panelTitle { font-size: 30px; }
+  .bigScore { font-size: 40px; margin-top: 6px; }
+  .btnCol { margin-top: 10px; gap: 8px; flex-direction: row; width: min(86vw, 560px); }
+  .btnCol .btn { flex: 1; padding: 12px 8px; font-size: 14px; }
+  .stats { margin-top: 6px; line-height: 1.4; }
+  .tapAgain { margin-top: 10px; }
+  #btnScreech { width: 66px; height: 66px; }
+  #bossBar { top: calc(var(--sat) + 10px); width: min(36vw, 340px); }
+  #topC { left: 27%; }
+  #combo { top: calc(var(--sat) + 54px); }
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="vignette"></div>
+  <div id="touch"></div>
+  <div id="pops"></div>
+  <div id="hint"><div><i>&#9664;</i> DRAG TO FLY <i>&#9654;</i></div></div>
+  <div id="banner"><div id="bannerBig"></div><div id="bannerSub"></div></div>
+  <div id="flash"></div>
+
+  <div id="hud" class="hidden">
+    <div id="topL">
+      <div id="score">0</div>
+      <div id="best">BEST 0</div>
+      <div id="vitals">
+        <div id="shield"><b id="shieldFill"></b></div>
+        <div id="lives"></div>
+      </div>
+    </div>
+    <div id="combo"><span id="comboX">x2</span><span id="comboN"></span><i id="comboBar"><b></b></i></div>
+    <div id="topC"><div id="wave">WAVE 1</div><div id="pips"></div></div>
+    <div id="bossBar"><div id="bossName"></div><div id="bossTrack"><b id="bossFill"></b><u style="left:20%"></u><u style="left:40%"></u><u style="left:60%"></u><u style="left:80%"></u></div></div>
+    <div id="botL"></div>
+    <button id="btnScreech" aria-label="Screech">
+      <svg class="ring" viewBox="0 0 76 76"><circle class="trk" cx="38" cy="38" r="33"/><circle class="arc" id="screechArc" cx="38" cy="38" r="33"/></svg>
+      <span><svg viewBox="0 0 64 36"><path d="M32 9c2-5 3-6 4-8 1 3 1 5 1 8 6-5 15-7 26-5-6 3-8 7-8 12-4-3-8-3-11 0-1 5-5 9-12 13-7-4-11-8-12-13-3-3-7-3-11 0 0-5-2-9-8-12C12 2 21 4 27 9c0-3 0-5 1-8 1 2 2 3 4 8z"/></svg>SCREECH</span>
+    </button>
+  </div>
+
+  <div id="topR" style="z-index:7">
+    <button class="rbtn" id="btnMute" aria-label="Mute">
+      <svg class="on" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+      <svg class="off" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm18.3-.9-1.4-1.4L17 9.6l-2.9-2.9-1.4 1.4 2.9 2.9-2.9 2.9 1.4 1.4 2.9-2.9 2.9 2.9 1.4-1.4-2.9-2.9 2.9-2.9z"/></svg>
+    </button>
+    <button class="rbtn hidden" id="btnPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+  </div>
+
+  <div id="title" class="overlay">
+    <div class="logo"><span class="l1">PUMPKIN</span><span class="l2">INVADERS</span></div>
+    <div class="tag">CARVE THE NIGHT</div>
+    <div class="spacer"></div>
+    <div class="tap" id="tapStart">TAP TO FLY</div>
+    <div class="how"><b>Drag</b> anywhere to fly &middot; hold to throw knives<br>Carve their faces &middot; catch the <b>candle flames</b></div>
+    <div class="bestline" id="titleBest">BEST 0</div>
+  </div>
+
+  <div id="pause" class="overlay hidden">
+    <div class="panelTitle">PAUSED</div>
+    <div class="panelSub" id="pauseSub">WAVE 1</div>
+    <div class="btnCol">
+      <button class="btn" id="btnResume">RESUME</button>
+      <button class="btn alt" id="btnRestart">RESTART</button>
+    </div>
+  </div>
+
+  <div id="over" class="overlay hidden">
+    <div class="panelTitle" id="overTitle">LIGHTS OUT</div>
+    <div class="panelSub" id="overSub">THE PUMPKINS WIN THIS ROUND</div>
+    <div class="bigScore" id="overScore">0</div>
+    <div class="newBest hidden" id="overNew">NEW BEST!</div>
+    <div class="stats" id="overStats"></div>
+    <div class="tapAgain" id="overTap">TAP TO PLAY AGAIN</div>
+  </div>
+</div>
+
+<div id="loading">LIGHTING CANDLES&hellip;</div>
+<div id="fatal" class="hidden"><h2 id="fatalTitle">Oh, pumpkin seeds!</h2><p id="fatalMsg"></p><small id="fatalDetail"></small></div>
+<noscript><div style="position:fixed;inset:0;display:grid;place-items:center;background:#0b0a24;color:#ffd76a;font:700 16px system-ui;padding:24px;text-align:center">Pumpkin Invaders needs JavaScript to run.</div></noscript>
+
+<script>
+// Friendly failure screen instead of a black page.
+window.__fatal = function (title, msg, detail) {
+  var f = document.getElementById('fatal');
+  if (!f) return;
+  document.getElementById('fatalTitle').textContent = title;
+  document.getElementById('fatalMsg').textContent = msg;
+  document.getElementById('fatalDetail').textContent = detail || '';
+  f.classList.remove('hidden');
+  var l = document.getElementById('loading');
+  if (l) l.classList.add('gone');
+};
+window.__booted = false;
+window.addEventListener('error', function (e) {
+  if (window.__booted) return;
+  window.__fatal('Oh, pumpkin seeds!', 'The game could not start. Check your connection and reload the page.', (e && e.message) || '');
+});
+window.addEventListener('unhandledrejection', function (e) {
+  if (window.__booted) return;
+  window.__fatal('Oh, pumpkin seeds!', 'The game could not start. Check your connection and reload the page.', String((e && e.reason && e.reason.message) || (e && e.reason) || ''));
+});
+</script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
+</script>
+<script type="module">
+import('./src/main.js').then(function (m) { return m.boot(); }).catch(function (err) {
+  console.error(err);
+  var msg = String((err && err.message) || err || '');
+  if (/webgl/i.test(msg)) {
+    window.__fatal('No WebGL here', 'This game draws in 3D and needs WebGL, which this browser has switched off or does not support. Try Safari or Chrome on a recent phone or computer.', msg);
+  } else {
+    window.__fatal('Oh, pumpkin seeds!', 'The game could not load. It needs an internet connection the first time (for its 3D engine). Check your connection and reload.', msg);
+  }
+});
+</script>
+<script nomodule>
+window.__fatal('Browser too old', 'Pumpkin Invaders needs a newer browser. Please update Safari or Chrome and try again.', '');
+</script>
+</body>
+</html>
