@@ -5755,7 +5755,7 @@ document.addEventListener('visibilitychange', () => {
 function gameLoop() {
     try {
         update();
-        window.PumpkinBoard?.watch(gameOver, score, addHighScore); // [site scores]
+        window.PumpkinBoard?.watch(gameOver, score, addHighScore, gameStarted && !paused, true); // [site scores]
         draw();
     } catch (error) {
         console.error('Game loop error:', error);

@@ -1641,6 +1641,7 @@ class PumpkinInvadersGame {
         this.lastFrameTs = ts;
 
         this.gameScene.recordFrameDt(rawDt);
+        if (this.state === 'playing') window.pumpkinBeat = performance.now(); // [site scores]
 
         if (this.state === 'paused') {
             this.gameScene.render();

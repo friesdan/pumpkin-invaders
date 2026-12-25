@@ -237,6 +237,7 @@ function frame(now) {
     }
     if (mode==='play') {
         dt=fx.tick(dt);
+        if (mode==='play') window.pumpkinBeat = performance.now(); // [site scores]
         const move=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'));
         const steps=Math.ceil(dt*100);
         for (let i=0;i<steps && run.lives;i++) run.step(dt/steps,pointer!==null || keys.has('Space'),move);

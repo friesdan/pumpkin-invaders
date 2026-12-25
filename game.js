@@ -5271,7 +5271,7 @@ function draw() {
 function gameLoop() {
     try {
         update();
-        window.PumpkinBoard?.watch(gameOver, score, addHighScore); // [site scores]
+        window.PumpkinBoard?.watch(gameOver, score, addHighScore, !paused, score > 0 || player.bullets.length > 0 || player.x !== WIDTH / 2); // [site scores]
         draw();
     } catch (error) {
         console.error('Game loop error:', error);

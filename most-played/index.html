@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pumpkin Invaders: most played</title>
+<meta name="description" content="Which version of Pumpkin Invaders do people play most?"><style id="tabs-css">#tabs{display:flex;gap:5px;width:100%;box-sizing:border-box;height:calc(44px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) max(6px,env(safe-area-inset-right,0px)) 0 max(6px,env(safe-area-inset-left,0px));background:#120a1c;align-items:center;justify-content:center;flex:none;font:600 14px/1.1 system-ui,-apple-system,sans-serif}#tabs a,#tabs button{flex:1 1 auto;max-width:130px;height:38px;box-sizing:border-box;margin:0;padding:0 3px;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;white-space:nowrap;border-radius:9px;color:#e9dcff;background:#2b1b3f;text-decoration:none;font:inherit;letter-spacing:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}#tabs small{font-size:11px;font-weight:500;margin-top:1px}#tabs i{display:none}#tabs .aux{flex:0 0 auto;min-width:36px;background:none;color:#c9b6e2}#tabs svg{width:16px;height:16px;fill:currentColor;display:block;flex:none}#tabs [aria-current]{background:#ff7a18;color:#1a0d05}#tabs :focus-visible{outline:2px solid #ffd09a;outline-offset:1px}@media(max-width:619px){#tabs{flex-wrap:wrap;height:auto;gap:1px 3px;padding-top:calc(2px + env(safe-area-inset-top,0px));padding-bottom:2px}#tabs a,#tabs button{height:36px;max-width:none;padding:0 1px}#tabs i{display:block;flex:0 0 100%;height:0}#tabs .aux{flex:1 1 auto;flex-direction:row;gap:4px;padding:0 2px}#tabs .aux:not([aria-current]){background:#1f1330}#tabs .aux small{margin:0}#tabs .aux svg{width:14px;height:14px}}@media(min-width:900px){#tabs{gap:8px}#tabs a,#tabs button{padding:0 12px}}</style>
+<style>html{background:#120a1c;-webkit-text-size-adjust:100%}body{margin:0;font:400 17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#eadff7}
+#tabs{position:sticky;top:0;z-index:2}main{max-width:640px;margin:0 auto;padding:26px max(18px,env(safe-area-inset-right)) 56px max(18px,env(safe-area-inset-left))}
+h1{font-size:30px;line-height:1.15;margin:0 0 10px;color:#fff;letter-spacing:-.01em;text-wrap:balance}p{margin:0 0 12px}main a{color:#ffb36b}
+.fine{margin-top:22px;color:#cdbce2;font-size:16px}main a:focus-visible,main button:focus-visible,summary:focus-visible{outline:3px solid #ffd09a;outline-offset:2px}
+
+#list{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+#list li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:#1f1330;font-variant-numeric:tabular-nums}
+#list li.top{background:#ff7a18;color:#1a0d05}#list li.top *{color:inherit}
+.rank{font-size:22px;font-weight:800;color:#a893c4;text-align:center}.who{min-width:0}.who a{display:block;padding:3px 0;font-weight:700;color:#fff;text-decoration:none;line-height:1.25}.who small{display:block;font-size:13px;color:#c3b1da}
+.count{text-align:right;line-height:1.1}.count b{display:block;font-size:26px;font-weight:800;color:#ff9a3d}.count span{font-size:13px;color:#c3b1da}
+dl{grid-column:1/4;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin:8px 0 0;padding-top:8px;border-top:1px solid #4b3565;font-size:14px}.top dl{border-color:#c9560a}
+dl div{display:flex;gap:4px}dt{order:1;color:#c3b1da}dd{margin:0;font-weight:700;color:#fff}
+#note{margin:18px 0 0;padding:14px 16px;border-radius:14px;background:#1f1330;color:#ffd9b5}#note:empty{display:none}
+#note button{display:block;margin-top:10px;min-height:44px;padding:0 18px;border:0;border-radius:11px;background:#ff7a18;color:#1a0d05;font:700 16px/1 system-ui,-apple-system,sans-serif;cursor:pointer}</style></head>
+<body><nav id="tabs" aria-label="Game versions"><a data-game="original" data-full="Original" href="../">Original<small>Sonnet 4.5 + humans</small></a><a data-game="opus" data-full="Claude Opus 5.6" href="../opus/">Opus<small>5.6</small></a><a data-game="gemini" data-full="Gemini 4 Neon" href="../gemini/">Neon<small>Gemini 4</small></a><a data-game="astra" data-full="GPT-6.3 Astra" href="../astra/">Astra<small>GPT-6.3</small></a><a data-game="fable" data-full="Claude Fable 5.2" href="../fable/">Fable<small>5.2</small></a><i></i><a data-game="sol" data-full="GPT-6.2 Sol" href="../sol/">Sol<small>GPT-6.2</small></a><a class="aux" href="../most-played/" aria-current=page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v18H9zM2 11h6v10H2zm14 4h6v6h-6z"/></svg><small>Most played</small></a><button class="aux" id="scores-tab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h4v3c0 2.8-1.9 4.6-4.5 4.9A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1a5 5 0 0 1-3.5-3C4.9 12.6 3 10.8 3 8V5h4zm0 4H5v1c0 1.4.8 2.4 2 2.8zm10 0v3.8c1.2-.4 2-1.4 2-2.8V7z"/></svg><small>Scores</small></button><a class="aux" href="../info/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1.5 8.5v7h3v-7zM12 6a1.7 1.7 0 1 0 0 3.4A1.7 1.7 0 0 0 12 6z"/></svg><small>Info</small></a></nav>
+<main>
+<h1>Most played</h1>
+<p>The game with the most players is on top. Plays per person shows who comes back, the best sign of a good game.</p>
+<p id="note" role="status">Counting…</p>
+<ol id="list"></ol>
+<p class="fine">Counting began on December 25, 2026. It counts devices, not names: a phone and a computer are two players, a shared tablet is one. Minutes are time really spent playing, without pauses. <a href="../info/">How the games were made</a></p>
+</main><script src="../board.js" data-game=""></script><script>const GAMES=[["original", "The original", "Claude Sonnet 4.5 + humans", "../"], ["opus", "Claude Opus 5.6", "One prompt", "../opus/"], ["gemini", "Gemini 4 Neon", "One prompt", "../gemini/"], ["astra", "GPT-6.3 Astra", "One prompt", "../astra/"], ["fable", "Claude Fable 5.2", "One prompt", "../fable/"], ["sol", "GPT-6.2 Sol", "One prompt", "../sol/"]];
+(() => {
+    const list = document.getElementById('list'), note = document.getElementById('note');
+    const el = (tag, cls, text, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; n.append(...kids); return n; };
+    const num = (n) => n.toLocaleString('en-US');
+    const stat = (n, label) => el('div', '', null, el('dt', '', label), el('dd', '', n));
+    function row([, name, by, href], g, rank) {
+        const link = el('a', '', name); link.href = href;
+        const who = el('div', 'who', null, link, el('small', '', by));
+        if (!g || !g.players) return el('li', '', null, el('span', 'rank', '–'), who, el('div', 'count', null, el('span', '', 'No plays yet')));
+        return el('li', rank === 1 ? 'top' : '', null, el('span', 'rank', num(rank)), who,
+            el('div', 'count', null, el('b', '', num(g.players)), el('span', '', g.players === 1 ? 'player' : 'players')),
+            el('dl', '', null, stat(num(g.plays), g.plays === 1 ? 'play' : 'plays'), stat(g.minutes < 1 ? 'under 1' : num(Math.round(g.minutes)), 'min'), stat(num(g.playsPerPlayer), g.playsPerPlayer === 1 ? 'play per person' : 'plays per person')));
+    }
+    async function load() {
+        note.textContent = 'Counting…';
+        try {
+            const r = await fetch('../api/plays', { cache: 'no-store' });
+            const got = new Map((await r.json()).games.map((g) => [g.game, g]));
+            const all = GAMES.map((g) => ({ g, n: got.get(g[0]) || { players: 0, plays: 0, minutes: 0 } }));
+            // Most players first. With the same number they share a place, and more plays, then more minutes, goes first.
+            all.sort((a, b) => b.n.players - a.n.players || b.n.plays - a.n.plays || b.n.minutes - a.n.minutes);
+            const place = (n) => 1 + all.filter((o) => o.n.players > n.players).length;
+            list.replaceChildren(...all.map((o) => row(o.g, o.n, place(o.n))));
+            const players = all.reduce((sum, o) => sum + o.n.players, 0);
+            note.textContent = !players ? 'Nobody has been counted yet. Play one and it shows up here.' : players < 20 ? 'Counting has only just begun, so a few players can still turn this list around.' : '';
+        } catch {
+            const again = el('button', '', 'Try again'); again.type = 'button'; again.addEventListener('click', load);
+            note.replaceChildren('Could not load the counts. Check your connection.', again);
+        }
+    }
+    load();
+    window.addEventListener('pageshow', (e) => { if (e.persisted) load(); }); // back from a game: count again
+})();
+</script></body></html>

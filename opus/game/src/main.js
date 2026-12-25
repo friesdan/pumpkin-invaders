@@ -174,6 +174,7 @@ function boot() {
             hudT -= raw;
             if (hudT <= 0 && game.state !== 'title') { hudT = 0.05; ui.hud(game); }
             quality(raw);
+            if (game.state === 'play') window.pumpkinBeat = performance.now(); // [site scores]
         }
         gfx.render();
         if (!document.body.dataset.ready) { document.body.dataset.ready = '1'; $('msg').className = ''; }

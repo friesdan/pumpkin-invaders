@@ -4,6 +4,8 @@
 // A game in the page's iframe tells it two things:
 //   parent.postMessage({ type: 'pumpkin-over', score }, location.origin)   the run really ended
 //   parent.postMessage({ type: 'pumpkin-start' }, location.origin)         a new run began
+// While a run is being played (not paused) the game also sets window.pumpkinBeat to a new number
+// every frame. That is how this page knows how long people really play.
 // The original runs in the page itself and calls PumpkinBoard.watch() once a frame instead.
 (() => {
     'use strict';
@@ -122,8 +124,8 @@ button{font:700 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-
 button.go{background:#ff7a18;color:#1a0d05;flex:1.6}
 button:disabled{opacity:.6;cursor:default}
 button:focus-visible,a:focus-visible{outline:3px solid #ffd09a;outline-offset:2px}
-.games{display:flex;gap:6px;padding:12px 14px 0;flex:none}
-.games button{min-height:40px;padding:0 2px;font-size:14px;font-weight:600;min-width:0}
+.games{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px 0;flex:none}
+.games button{min-height:40px;padding:0 2px;font-size:14px;font-weight:600;min-width:0;flex:1 1 62px}
 .games button[aria-pressed=true]{background:#ff7a18;color:#1a0d05}
 .list{list-style:none;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;margin-top:12px;padding:0 12px;flex:0 1 auto;min-height:96px}
 .list li{display:grid;grid-template-columns:30px minmax(0,1fr) auto 50px;gap:8px;align-items:center;min-height:36px;padding:0 8px;border-radius:9px;font-variant-numeric:tabular-nums}
@@ -346,11 +348,64 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd09a;outline-offset:2p
         if (api.pause) { api.pause(); return; }
         const d = frame && frame.contentDocument;
         if (!d) return;
+        const tell = () => d.dispatchEvent(new frame.contentWindow.Event('visibilitychange'));
         try {
             Object.defineProperty(d, 'hidden', { configurable: true, get: () => true });
-            d.dispatchEvent(new frame.contentWindow.Event('visibilitychange'));
+            tell();
         } finally { delete d.hidden; }
+        tell(); // and visible again: Fable draws nothing until it hears that. It stays paused.
     }
+
+    // ---- how much each game is played ------------------------------------------------------------
+    // One 'start' for each run, and the seconds really played: only while the game's beat goes on,
+    // so not while it is paused or hidden. Nothing here waits for an answer or shows an error.
+    const plays = (() => {
+        const url = new URL('api/plays', script.src).href, LONGEST = 2 * 60 * 60;
+        let live = false, unsent = 0, total = 0, beat, last = 0;
+        // A random number this device makes up once. If the browser keeps nothing, nobody is counted:
+        // the same person would look like a new one every time.
+        function visitor() {
+            let id = store.get('visitor', '');
+            if (typeof id !== 'string' || id.length < 8) { store.set('visitor', newId()); id = store.get('visitor', ''); }
+            return id;
+        }
+        function send(event, seconds) {
+            try {
+                const id = visitor();
+                if (!id) return;
+                const body = JSON.stringify({ game: GAME, visitor: id, event, seconds });
+                // keepalive: it still goes out when the page is being closed. Not a beacon if we can help it:
+                // Safari's engine sometimes sends a beacon's Blob as an empty body while a game is busy.
+                if ('keepalive' in Request.prototype) fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch(() => {});
+                else navigator.sendBeacon(url, new Blob([body], { type: 'application/json' }));
+            } catch { /* counting must never disturb a game */ }
+        }
+        const pulse = () => { try { return frame ? frame.contentWindow.pumpkinBeat : beat; } catch { return undefined; } };
+        let seen;
+        function tick() {
+            const now = performance.now(), b = pulse();
+            if (live && b !== undefined && b !== seen) {
+                const add = Math.max(0, Math.min((now - last) / 1000, 1.5, LONGEST - total));
+                unsent += add; total += add;
+            }
+            seen = b; last = now;
+        }
+        function flush() {
+            if (!live) return;
+            tick();
+            const whole = Math.floor(unsent);
+            if (whole > 0) { unsent -= whole; send('end', whole); }
+        }
+        function end() { if (!live) return; tick(); unsent = Math.round(unsent); flush(); live = false; }
+        function begin() { end(); live = true; unsent = total = 0; seen = pulse(); last = performance.now(); send('start'); }
+        if (GAME) {
+            setInterval(tick, 1000);
+            // Leaving in the middle of a run: the last moment a phone lets a page speak is when it is hidden.
+            document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+            window.addEventListener('pagehide', flush);
+        }
+        return { begin, end, get live() { return live; }, beat(n) { beat = n; } };
+    })();
 
     // ---- keys ----------------------------------------------------------------------------------
     const inside = (e) => e.composedPath().includes(host);
@@ -385,8 +440,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd09a;outline-offset:2p
     // ---- wiring --------------------------------------------------------------------------------
     window.addEventListener('message', (e) => {
         if (!frame || e.origin !== location.origin || e.source !== frame.contentWindow || !e.data) return;
-        if (e.data.type === 'pumpkin-over') over(e.data.score);
-        else if (e.data.type === 'pumpkin-start') start();
+        if (e.data.type === 'pumpkin-over') { plays.end(); over(e.data.score); }
+        else if (e.data.type === 'pumpkin-start') { plays.begin(); start(); }
     });
     const button = document.getElementById('scores-tab');
     button.addEventListener('click', () => { button.blur(); openBoard(); });
@@ -397,7 +452,14 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd09a;outline-offset:2p
     const api = window.PumpkinBoard = {
         over, start, open: openBoard, close, pause: null,
         // Called once a frame by the original: notices both the end of a run and the next start.
-        watch(isOver, score, onSave) {
+        // On a computer it starts by itself when the page opens, so a run only counts as played from
+        // the first move or shot (touched).
+        watch(isOver, score, onSave, running, touched) {
+            if (running && !isOver) {
+                plays.beat(performance.now());
+                if (touched && !plays.live) plays.begin();
+            }
+            if (isOver) plays.end();
             if (isOver === wasOver) return;
             wasOver = isOver;
             if (isOver) over(score, onSave); else start();

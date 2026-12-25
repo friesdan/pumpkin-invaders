@@ -1,6 +1,7 @@
 // The shared high-score boards. One board per game, kept in the D1 database bound as DB.
 //   GET  /api/scores?game=opus                      -> { scores: [{ rank, name, score, date }] }
 //   POST /api/scores { game, name, score, runId }   -> { rank, scores }
+import { Refusal, reply, sameOrigin, readBody, limit } from '../_shared/http.js';
 
 // Highest score each game accepts. Every game is endless, so these are far above what the
 // scoring allows in a very long run, and only stop nonsense.
@@ -8,19 +9,13 @@
 //   opus:     up to 1,800 a pumpkin (x12), chains and bosses; about 250,000 for a perfect hour
 //   gemini:   up to 1,400 a pumpkin (x4), bosses (1,500 + 250 x wave) x 4
 //   astra:    up to 1,000 a pumpkin (x10), 12,000 a boss; about 25,000 a wave
-//   fable:    not finished when this was written, so left wide open
-const CEILING = { original: 100e6, opus: 100e6, gemini: 50e6, astra: 50e6, fable: 1e9, sol: 1e9 };
+//   fable:    up to 5,400 a pumpkin (x9), bosses (5,000 + 1,500 x round) x 9; about 100,000 a wave
+//   sol:      up to 800 a pumpkin (x8), 9,600 a boss
+//   glm:      not finished when this was written, so left wide open
+// This list also decides which games have a board: the table takes any name.
+const CEILING = { original: 100e6, opus: 100e6, gemini: 50e6, astra: 50e6, fable: 100e6, sol: 50e6, glm: 1e9, muse: 1e9 };
 
-const TOP = 20, SAVES = 10, WINDOW_MS = 60_000, MAX_BODY = 2000;
-
-class Refusal extends Error {
-    constructor(status, message) { super(message); this.status = status; }
-}
-
-const reply = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra },
-});
+const TOP = 20, SAVES = 10; // SAVES: new scores a minute for one visitor
 
 export async function onRequest({ request, env }) {
     try {
@@ -42,8 +37,7 @@ async function list(request, env) {
 
 async function save(request, env) {
     if (!sameOrigin(request)) throw new Refusal(403, 'Scores can only be saved from the game page.');
-    if (!/^application\/json\b/i.test(request.headers.get('content-type') || '')) throw new Refusal(415, 'That score did not arrive in the right form.');
-    const { game, name, score, runId } = await readBody(request);
+    const { game, name, score, runId } = await readBody(request, 'That score did not arrive in the right form.');
     checkGame(game);
     if (typeof runId !== 'string' || !/^[A-Za-z0-9-]{16,64}$/.test(runId)) throw new Refusal(400, 'That game run is not valid.');
     if (!Number.isInteger(score) || score < 1 || score > CEILING[game]) throw new Refusal(400, 'That score is not valid.');
@@ -57,7 +51,7 @@ async function save(request, env) {
     let row = await findRun(env, runId);
     if (!row) {
         const now = Date.now();
-        await countSave(request, env, now);
+        await limit(request, env, now, '', SAVES, 'That is a lot of saves at once. Wait a minute, then try again.');
         await env.DB.prepare('INSERT INTO scores (game, name, score, run_id, created_at) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT (run_id) DO NOTHING')
             .bind(game, clean, score, runId, now).run();
         row = await findRun(env, runId);
@@ -77,43 +71,6 @@ async function top(env, game) {
 
 function checkGame(game) {
     if (typeof game !== 'string' || !Object.hasOwn(CEILING, game)) throw new Refusal(400, 'There is no board for that game.');
-}
-
-function sameOrigin(request) {
-    const origin = request.headers.get('origin');
-    return origin ? origin === new URL(request.url).origin : request.headers.get('sec-fetch-site') === 'same-origin';
-}
-
-async function readBody(request) {
-    const wrong = new Refusal(400, 'That score did not arrive in the right form.');
-    if (Number(request.headers.get('content-length')) > MAX_BODY) throw wrong;
-    const text = await request.text();
-    if (text.length > MAX_BODY) throw wrong;
-    let body;
-    try { body = JSON.parse(text); } catch { throw wrong; }
-    if (!body || typeof body !== 'object' || Array.isArray(body)) throw wrong;
-    return body;
-}
-
-// About 10 new saves a minute for one visitor. Only a hash is stored, and it is deleted by the
-// next save after the minute is over.
-async function countSave(request, env, now) {
-    const who = network(request.headers.get('cf-connecting-ip') || 'local');
-    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(who + '|' + Math.floor(now / 3_600_000)));
-    const key = [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
-    const [, counted] = await env.DB.batch([
-        env.DB.prepare('DELETE FROM post_limits WHERE expires_at <= ?1').bind(now),
-        env.DB.prepare('INSERT INTO post_limits (key, count, expires_at) VALUES (?1, 1, ?2) ON CONFLICT (key) DO UPDATE SET count = count + 1 RETURNING count').bind(key, now + WINDOW_MS),
-    ]);
-    if (counted.results[0].count > SAVES) throw new Refusal(429, 'That is a lot of saves at once. Wait a minute, then try again.');
-}
-
-// One home gets a whole IPv6 /64, so its first four groups stand for the visitor.
-function network(ip) {
-    if (!ip.includes(':')) return ip;
-    const [head, tail] = ip.split('::').map((p) => p.split(':').filter(Boolean));
-    const all = tail ? [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail] : head;
-    return all.slice(0, 4).join(':');
 }
 
 // ---- names ---------------------------------------------------------------------------------

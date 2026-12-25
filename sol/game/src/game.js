@@ -184,11 +184,11 @@
             state = 'play';
         } else {
             score = 0; wave = 1; lives = 3; combo = 0; comboTime = 0;
-            parent.postMessage({ type: 'pumpkin-start' }, location.origin); // [site scores]
             player.x = targetX = W / 2;
             player.hull = 100; player.invulnerable = 0; player.fire = 0;
             player.bank = 0; player.recoil = 0;
             powers.fill(0);
+            parent.postMessage({ type: 'pumpkin-start' }, location.origin); // [site scores]
             for (const pool of [shots,hazards,drops,particles,rings,labels,links]) pool.clear();
             keys.clear();
             pointer = null;
@@ -363,8 +363,8 @@
                 saveBest();
                 burst(player.x,player.y,'#9dfce6',80,1.5);
                 showScreen('over');
-                parent.postMessage({ type: 'pumpkin-over', score: Math.floor(score) }, location.origin); // [site scores]
                 sound('over');
+                parent.postMessage({ type: 'pumpkin-over', score: score }, location.origin); // [site scores]
             } else {
                 player.hull = 100;
                 player.invulnerable = 2;
@@ -818,6 +818,7 @@
         effects = averageFrame > 24 ? .48 : averageFrame > 19 ? .75 : 1;
         const dt=Math.min(.05,elapsed/1000);
         time+=dt;
+        if (state==='play') window.pumpkinBeat = performance.now(); // [site scores]
         if(state!=='paused') {
             shake*=Math.exp(-dt*14);
             flash=Math.max(0,flash-dt);
