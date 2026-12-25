@@ -343,6 +343,7 @@ export class Game {
     this.resetRun();
     this.state = 'play';
     this.bestAtStart = this.best;
+    parent.postMessage({ type: 'pumpkin-start' }, location.origin); // [site scores]
     this.hud.showGame(true);
     this.hud.clearBanner();
     this.fx.pops.clear();
@@ -702,6 +703,7 @@ export class Game {
       try { localStorage.setItem(SAVE_BEST, String(this.best)); } catch (e) { /* ignore */ }
     }
     this.audio.gameOver();
+    parent.postMessage({ type: 'pumpkin-over', score: Math.floor(this.score) }, location.origin); // [site scores]
     this.audio.setMuffle(1);
     this.audio.setLaser(false);
     if (this.onGameOver) this.onGameOver({ score: this.score, best: this.best, isBest, level: this.level, carved: this.carved, maxMult: this.maxMult });

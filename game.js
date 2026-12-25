@@ -5271,6 +5271,7 @@ function draw() {
 function gameLoop() {
     try {
         update();
+        window.PumpkinBoard?.watch(gameOver, score, addHighScore); // [site scores]
         draw();
     } catch (error) {
         console.error('Game loop error:', error);
@@ -5455,7 +5456,7 @@ document.addEventListener('keydown', (e) => {
 
     if (e.key === 'Enter' && gameOver && !enteringName && !showHighScores) {
         // Check if it's a high score first
-        if (isHighScore(score)) {
+        if (false) { // [site scores] was:         if (isHighScore(score)) {
             enteringName = true;
             playerName = '';
         } else {

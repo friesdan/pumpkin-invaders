@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pumpkin Invaders: how these games were made</title>
+<meta name="description" content="The same Halloween arcade game, remade by new AI models from one prompt each."><style id="tabs-css">#tabs{display:flex;gap:5px;width:100%;box-sizing:border-box;height:calc(44px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) max(6px,env(safe-area-inset-right,0px)) 0 max(6px,env(safe-area-inset-left,0px));background:#120a1c;align-items:center;justify-content:center;flex:none;font:600 14px/1.1 system-ui,-apple-system,sans-serif}#tabs a,#tabs button{flex:1 1 auto;max-width:130px;height:38px;box-sizing:border-box;margin:0;padding:0 3px;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;white-space:nowrap;border-radius:9px;color:#e9dcff;background:#2b1b3f;text-decoration:none;font:inherit;letter-spacing:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}#tabs small{font-size:11px;font-weight:500;margin-top:1px}#tabs .aux{flex:0 0 auto;min-width:36px;background:none;color:#c9b6e2}#tabs svg{width:16px;height:16px;fill:currentColor;display:block}#tabs [aria-current]{background:#ff7a18;color:#1a0d05}#tabs :focus-visible{outline:2px solid #ffd09a;outline-offset:1px}@media(max-width:400px){#tabs{gap:3px}#tabs a,#tabs button{padding:0 1px}}@media(max-width:339px){#tabs{flex-wrap:wrap;height:auto;padding-bottom:4px;row-gap:3px}#tabs a,#tabs button{height:36px}#tabs .aux{flex:1 1 40%;max-width:none;flex-direction:row;gap:6px;background:#1f1330}}@media(min-width:700px){#tabs{gap:8px}#tabs a,#tabs button{padding:0 14px}}</style>
+<style>html{background:#120a1c;-webkit-text-size-adjust:100%}body{margin:0;font:400 17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#eadff7}
+#tabs{position:sticky;top:0;z-index:2}main{max-width:620px;margin:0 auto;padding:28px max(20px,env(safe-area-inset-right)) 56px max(20px,env(safe-area-inset-left))}
+h1{font-size:30px;line-height:1.15;margin:0 0 10px;color:#fff;letter-spacing:-.01em}p{margin:0 0 12px}
+section{margin-top:22px;padding:20px;border-radius:16px;background:#1f1330}section.one{background:#ff7a18;color:#1a0d05}
+h2{font-size:15px;line-height:1.3;margin:0;font-weight:600;color:#c9b6e2}.one h2{color:#3d1d06}
+.how{font-size:27px;line-height:1.15;font-weight:800;margin:4px 0 12px;color:#ff9a3d;letter-spacing:-.01em}.one .how{color:#1a0d05}
+section p:last-child{margin-bottom:0}ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+li a{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 14px;border-radius:11px;background:#1a0d05;color:#ffe3c9;font-weight:700;text-decoration:none}li a::after{content:"Play";font-weight:600;color:#ff9a3d}
+.fine{margin-top:22px;color:#cdbce2;font-size:16px}details{margin-top:22px;border:1px solid #4b3565;border-radius:16px;overflow:hidden}
+summary{padding:15px 18px;font-weight:700;color:#fff;cursor:pointer}pre{margin:0;padding:4px 18px 20px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 14px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#d9caec}
+main a:focus-visible,summary:focus-visible{outline:3px solid #ffd09a;outline-offset:2px}</style></head>
+<body><nav id="tabs" aria-label="Game versions"><a data-game="original" data-full="Original" href="../">Original<small>Sonnet 4.5</small></a><a data-game="opus" data-full="Claude Opus 5.6" href="../opus/">Opus<small>5.6</small></a><a data-game="gemini" data-full="Gemini 4 Neon" href="../gemini/">Gemini<small>4 Neon</small></a><a data-game="astra" data-full="GPT-6.3 Astra" href="../astra/">Astra<small>GPT-6.3</small></a><a data-game="fable" data-full="Claude Fable 5.2" href="../fable/">Fable<small>5.2</small></a><button class="aux" id="scores-tab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h4v3c0 2.8-1.9 4.6-4.5 4.9A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1a5 5 0 0 1-3.5-3C4.9 12.6 3 10.8 3 8V5h4zm0 4H5v1c0 1.4.8 2.4 2 2.8zm10 0v3.8c1.2-.4 2-1.4 2-2.8V7z"/></svg><small>Scores</small></button><a class="aux" href="../info/" aria-current=page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1.5 8.5v7h3v-7zM12 6a1.7 1.7 0 1 0 0 3.4A1.7 1.7 0 0 0 12 6z"/></svg><small>Info</small></a></nav>
+<main>
+<h1>One game, remade by new AI models</h1>
+<p>Every game here is Pumpkin Invaders. The first tab is the original. The others are the same game, remade by new AI models, so you can feel what each one can do.</p>
+<section><h2>The original</h2>
+<p class="how">A lot of prompts, over a lot of rounds</p>
+<p>Made around Halloween 2025 with Claude Sonnet 4.5, the current Sonnet at the time. It grew step by step: play it, ask for a fix or something better, play it again.</p></section>
+<section class="one"><h2>The new versions, December 2026</h2>
+<p class="how">One prompt each</p>
+<p>Each model got the same single prompt and a copy of the original to read. Nobody answered questions, and nobody asked for changes afterwards.</p>
+<ul><li><a href="../opus/">Claude Opus 5.6</a></li><li><a href="../gemini/">Gemini 4 Neon</a></li><li><a href="../astra/">GPT-6.3 Astra</a></li><li><a href="../fable/">Claude Fable 5.2</a></li></ul></section>
+<p class="fine">An honest note: the tabs and the high-score board were added to every version afterwards. No gameplay was changed.</p>
+<details><summary>Read the prompt</summary><pre># One shot: your own new Pumpkin Invaders
+
+You are in a private copy of Pumpkin Invaders, a Halloween Space Invaders arcade game its owner, Dan, made in November 2025. Read `game-mobile.js`, `index-mobile.html`, `game.js`, `CLAUDE.md` and the screenshot in `screenshots/` first, so you know what makes it fun.
+
+Now make YOUR version. This is one shot: nobody will answer questions, and Dan will open the result on his iPhone tonight. Another model is making a different version at the same time, and he will play both. Make the one he keeps playing.
+
+## The creative brief
+Go wild. This should feel like a new game made by a great arcade studio, not a reskin. Full 3D (Three.js / WebGL), a striking stylised 2.5D look, shaders, a new camera, new enemies, a new setting, a new way to fight: your call. Pick one strong idea and carry it through everything: look, movement, sound, menus and boss fights. Spend your effort where a player feels it: the weight of a shot, a pumpkin being carved open and bursting, light, smoke, fog, moonlight, screen shake, slow motion on a boss kill, a great first ten seconds.
+
+Keep the soul of the original:
+- Pumpkins that get CARVED as you hit them (eyes, then nose and mouth, then they burst).
+- The bat ship, waves that get harder, big bosses with personality, combos.
+- Power-ups: laser, clone ships, shield, autoshoot, pierce knife. Improve them or add your own.
+- Spooky but fun, fine for kids. No gore.
+
+## What must work
+1. **iPhone first, in Safari, held upright.** Touch controls that feel great with one thumb: your finger must not cover the action. No page scrolling, zooming, text selection or pull-to-refresh while playing. Respect the notch and home bar (`viewport-fit=cover`, safe areas). Landscape and desktop (arrows/A-D, space, P for pause) must work too.
+2. **Smooth:** aim for 60 fps on a recent iPhone. Cap the pixel ratio at 2, reuse objects, use instancing for crowds, and lower the effects automatically if the frame rate drops.
+3. **Sound:** made in code with Web Audio (music and effects), started by the first tap, with a mute button. No audio files.
+4. **A complete game:** title screen, play, pause, level progress, at least 3 different bosses, game over, instant restart, best score saved on the phone. The first level is easy to win; it gets hard by level 6 or so. It never gets stuck.
+5. **Opens at `index.html`** in this folder from a plain static web server, under a sub-path (use relative links only). No build step to play it.
+6. **Graphics are made in code** (geometry, shaders, canvas textures). You may load Three.js only by an import map from `https://cdn.jsdelivr.net/npm/three@&lt;exact version&gt;/`. If WebGL is missing, say so on screen instead of showing black. No other outside code, fonts, images or services.
+7. **No analytics, ads, feedback forms or share links.** Remove the Google tags in the original.
+
+## How to work
+- Put the new game in clean new files (for example `index.html`, `src/*.js`). Leave the old files alone, except `index.html`, which becomes your game.
+- Stay inside this folder. Do not read or change anything else on this computer. Do not install packages, push to git, deploy, or start a server that keeps running. Never use `rm` with a wildcard or after `cd`.
+- This computer is busy. Do not run heavy jobs. Check your work with `node --check` on every file, and if a browser tool is available, open the game at 390x844, play it, take a few screenshots, look at them honestly, and fix what looks weak or broken. Close what you open.
+- Get a playable version early and commit it, then improve it in passes: feel, then looks, then sound, then balance. Commit after each pass, so the folder always holds a working game.
+- Before you stop, read all your code once more for errors that would show a black screen on an iPhone: missing imports, wrong paths, shaders that will not compile on mobile, audio started before a tap, touch events that fire twice.
+
+Finish with `NOTES.md`: your one big idea, the controls, what is new, and anything you did not finish or could not test. Be honest. Then commit and stop.
+</pre></details>
+</main><script src="../board.js" data-game=""></script></body></html>

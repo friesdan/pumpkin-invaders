@@ -5599,7 +5599,7 @@ if (isMobile) {
         // Handle game over tap to continue
         if (gameOver && !enteringName && !showHighScores) {
             // Check if this is a high score
-            if (isHighScore(score)) {
+            if (false) { // [site scores] was:             if (isHighScore(score)) {
                 // Use native prompt for mobile name entry
                 const name = prompt('NEW HIGH SCORE!\nScore: ' + score + '\n\nEnter your name:', '');
                 if (name !== null) { // Allow empty string
@@ -5755,6 +5755,7 @@ document.addEventListener('visibilitychange', () => {
 function gameLoop() {
     try {
         update();
+        window.PumpkinBoard?.watch(gameOver, score, addHighScore); // [site scores]
         draw();
     } catch (error) {
         console.error('Game loop error:', error);
@@ -5901,7 +5902,7 @@ document.addEventListener('keydown', (e) => {
 
     if (e.key === 'Enter' && gameOver && !enteringName && !showHighScores) {
         // Check if it's a high score first
-        if (isHighScore(score)) {
+        if (false) { // [site scores] was:         if (isHighScore(score)) {
             enteringName = true;
             playerName = '';
         } else {

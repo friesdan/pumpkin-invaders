@@ -64,6 +64,7 @@ function show(next) {
     const title=mode==='title', play=mode==='play', pause=mode==='pause';
     sound.volume(pause);
     if (mode==='over') sound.cue('over');
+    if (mode==='over') parent.postMessage({ type: 'pumpkin-over', score: run.score }, location.origin); // [site scores]
     $('menu').hidden=play;
     $('record').hidden=play;
     for (const id of ['stats','level','pause','hud']) $(id).hidden=!play;
@@ -81,6 +82,7 @@ function start() {
         recordAtStart=best;
         Object.assign(fx,new Effects(),{low:fx.low});
         run=new Run(event);
+        parent.postMessage({ type: 'pumpkin-start' }, location.origin); // [site scores]
     }
     show('play');
 }

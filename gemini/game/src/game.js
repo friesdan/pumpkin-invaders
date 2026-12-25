@@ -430,6 +430,7 @@ class PumpkinInvadersGame {
     }
 
     startNewGame() {
+        parent.postMessage({ type: 'pumpkin-start' }, location.origin); // [site scores]
         this.sound.unlock();
         this.state = 'playing';
         this.score = 0;
@@ -957,6 +958,7 @@ class PumpkinInvadersGame {
     }
 
     _triggerGameOver() {
+        parent.postMessage({ type: 'pumpkin-over', score: this.score }, location.origin); // [site scores]
         this.state = 'gameover';
         this.activePointers.clear();
         this.pointer.activeId = null;

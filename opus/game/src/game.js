@@ -118,6 +118,7 @@ export class Game {
         this.reset(level);
         this.state = 'play';
         this.bx = 0; this.targetX = 0; this.batY = fromTitle ? -6 : -5;
+        parent.postMessage({ type: 'pumpkin-start' }, location.origin); // [site scores]
         this.ts = 1; this.slowT = 0;
         this.gfx.dollyTarget = 0; this.gfx.grayTarget = 0;
         this.input.dx = 0;
@@ -376,6 +377,7 @@ export class Game {
         this.audio.level = 1; this.audio.duckTarget = 0.6;
         this.after(0.9, () => { this.audio.laugh(0.75); for (const e of this.enemies) e.goal = [1, 1, 1, 1]; });
         this.onOver();
+        parent.postMessage({ type: 'pumpkin-over', score: this.score }, location.origin); // [site scores]
     }
 
     // ------------------------------------------------------------ the lantern
