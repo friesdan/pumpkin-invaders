@@ -9,7 +9,7 @@
 //   gemini:   up to 1,400 a pumpkin (x4), bosses (1,500 + 250 x wave) x 4
 //   astra:    up to 1,000 a pumpkin (x10), 12,000 a boss; about 25,000 a wave
 //   fable:    not finished when this was written, so left wide open
-const CEILING = { original: 100e6, opus: 100e6, gemini: 50e6, astra: 50e6, fable: 1e9 };
+const CEILING = { original: 100e6, opus: 100e6, gemini: 50e6, astra: 50e6, fable: 1e9, sol: 1e9 };
 
 const TOP = 20, SAVES = 10, WINDOW_MS = 60_000, MAX_BODY = 2000;
 
