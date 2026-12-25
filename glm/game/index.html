@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0620">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>Pumpkin Invaders: Moonlight Carve</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='17' r='13' fill='%23ff7a1a'/%3E%3Cpath d='M16 5l3-4 1 5z' fill='%234a6b2a'/%3E%3Cpath d='M8 15l5 2-5 2zM24 15l-5 2 5 2zM9 23l7-3 7 3-2 2-5-2-5 2z' fill='%23ffd23f'/%3E%3C/svg%3E">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<style>
+:root{
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+  --orange:#ff8a2b; --pump:#ff6a12; --cream:#fff4d6; --cyan:#5be3ff; --violet:#8f7bff;
+  --ink:#0b0620; --disp:"Avenir Next Condensed","Arial Narrow","Roboto Condensed",Impact,"Helvetica Neue",system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:#0b0620;overscroll-behavior:none;
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+body{font-family:var(--disp),"Avenir Next",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--cream)}
+#app{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:crosshair}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.layer{position:absolute;inset:0;pointer-events:none}
+#vignette{background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 52%,rgba(5,2,18,.62) 100%)}
+#flash{opacity:0;background:#fff;mix-blend-mode:screen}
+#warn{opacity:0;background:radial-gradient(ellipse at 50% 100%,rgba(255,40,40,.55) 0%,rgba(255,0,60,0) 70%);transition:opacity .35s}
+
+/* ---------- HUD ---------- */
+#hud{font-variant-numeric:tabular-nums}
+#hudTop{position:absolute;left:calc(10px + var(--sal));right:calc(10px + var(--sar));top:calc(var(--sat) + 6px);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.iconBtn{pointer-events:auto;width:44px;height:44px;border-radius:14px;border:1.5px solid rgba(255,244,214,.28);
+  background:rgba(16,10,42,.62);color:var(--cream);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:none;transition:transform .08s}
+.iconBtn:active{transform:scale(.9)}
+.iconBtn svg{width:22px;height:22px;fill:currentColor;stroke:currentColor}
+#scoreBox{text-align:center;line-height:1;margin-top:1px;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 18px rgba(255,138,43,.45)}
+#score{font-family:var(--disp);font-weight:900;font-size:clamp(26px,8.6vw,40px);letter-spacing:.02em;color:var(--cream)}
+#score.bump{animation:bump .18s ease-out}
+#best{font-weight:700;font-size:11px;letter-spacing:.22em;color:rgba(255,244,214,.66);margin-top:3px}
+#waveChip{position:absolute;left:50%;top:calc(var(--sat) + 62px);transform:translateX(-50%);font-weight:800;font-size:12px;
+  letter-spacing:.26em;color:var(--orange);text-shadow:0 0 12px rgba(255,106,18,.8);white-space:nowrap}
+#status{position:absolute;left:50%;top:calc(var(--sat) + 82px);transform:translateX(-50%);display:flex;align-items:center;gap:10px}
+#lives{display:flex;gap:3px}
+#lives svg{width:17px;height:14px;fill:#b9a6ff;filter:drop-shadow(0 0 4px rgba(120,90,255,.9));transition:transform .25s,opacity .25s}
+#lives svg.gone{opacity:.16;transform:scale(.7)}
+#shieldBar{width:96px;height:6px;border-radius:3px;background:rgba(91,227,255,.16);overflow:hidden;box-shadow:0 0 0 1px rgba(91,227,255,.25)}
+#shieldBar i{display:block;height:100%;width:100%;border-radius:3px;background:linear-gradient(90deg,#39b8ff,#8ff3ff);
+  box-shadow:0 0 10px #39b8ff;transform-origin:left;transition:transform .12s}
+#powers{position:absolute;left:calc(10px + var(--sal));top:calc(var(--sat) + 62px);display:flex;flex-direction:column;gap:5px}
+.pw{display:flex;align-items:center;gap:6px;font-weight:800;font-size:10px;letter-spacing:.14em;color:var(--cream);
+  text-shadow:0 1px 2px #000;opacity:0;transform:translateX(-8px);transition:opacity .2s,transform .2s}
+.pw.on{opacity:1;transform:none}
+.pw b{display:block;width:54px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+.pw b i{display:block;height:100%;background:var(--pc,#fff);transform-origin:left}
+#combo{position:absolute;right:calc(14px + var(--sar));top:38%;text-align:right;font-family:var(--disp);font-weight:900;
+  opacity:0;transform:scale(.6);transform-origin:right center;line-height:.86;pointer-events:none}
+#combo.on{animation:comboPop .22s ease-out forwards}
+#combo .n{font-size:clamp(38px,13vw,64px);color:var(--cream);text-shadow:0 3px 0 var(--cc,#ff8a2b),0 0 26px var(--cc,#ff8a2b)}
+#combo .t{font-size:13px;letter-spacing:.3em;font-weight:800;color:var(--cc,#ff8a2b)}
+#bossBar{position:absolute;left:50%;top:calc(var(--sat) + 104px);transform:translateX(-50%);width:min(74vw,340px);opacity:0;transition:opacity .4s}
+#bossBar.on{opacity:1}
+#bossName{font-weight:900;font-size:13px;letter-spacing:.2em;text-align:center;color:#ffd0a8;text-shadow:0 0 14px #ff4d00;white-space:nowrap}
+#bossBar .bar{margin-top:4px;height:9px;border-radius:5px;background:rgba(255,77,0,.16);box-shadow:0 0 0 1.5px rgba(255,120,40,.45);overflow:hidden}
+#bossBar .bar i{display:block;height:100%;width:100%;transform-origin:left;border-radius:5px;
+  background:linear-gradient(90deg,#ff2d55,#ff9b2d);box-shadow:0 0 14px #ff5a1f;transition:transform .1s}
+.screech{pointer-events:auto;position:absolute;bottom:calc(var(--sab) + 14px);width:62px;height:62px;border-radius:50%;
+  border:2px solid rgba(255,244,214,.4);background:radial-gradient(circle at 35% 30%,rgba(80,60,160,.92),rgba(24,14,58,.92));
+  color:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;
+  font-weight:900;font-size:9px;letter-spacing:.18em;box-shadow:0 0 22px rgba(120,90,255,.45);transition:transform .08s,filter .2s}
+.screech:active{transform:scale(.88)}
+.screech svg{width:26px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;margin-bottom:1px}
+.screech.empty{filter:grayscale(1) brightness(.55);box-shadow:none}
+#screechL{left:calc(14px + var(--sal))} #screechR{right:calc(14px + var(--sar))}
+#floaters{overflow:hidden}
+.floater{position:absolute;left:0;top:0;font-weight:900;font-size:17px;color:var(--cream);white-space:nowrap;will-change:transform,opacity;
+  text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 10px rgba(255,180,80,.8)}
+#hint{position:absolute;left:50%;bottom:calc(var(--sab) + 196px);transform:translateX(-50%);text-align:center;font-weight:700;font-size:13px;
+  letter-spacing:.06em;color:rgba(255,244,214,.9);text-shadow:0 2px 4px #000;opacity:0;transition:opacity .4s;white-space:nowrap}
+#hint.on{opacity:1;animation:hintPulse 1.6s ease-in-out infinite}
+
+/* ---------- banners & toast ---------- */
+#banner{position:absolute;left:0;right:0;top:31%;text-align:center;pointer-events:none;opacity:0}
+#banner .big{font-family:var(--disp);font-weight:900;font-size:clamp(38px,12.5vw,84px);letter-spacing:.04em;line-height:.92;color:var(--cream);
+  text-shadow:0 4px 0 var(--pump),0 0 34px rgba(255,106,18,.85),0 0 80px rgba(255,106,18,.5)}
+#banner .small{margin-top:8px;font-weight:800;font-size:clamp(12px,3.4vw,17px);letter-spacing:.34em;color:var(--orange);text-shadow:0 0 14px rgba(255,106,18,.9)}
+#banner.show{animation:banner 1.9s cubic-bezier(.2,.9,.25,1) forwards}
+#toast{position:absolute;left:50%;top:calc(var(--sat) + 128px);transform:translate(-50%,-8px);max-width:84vw;padding:8px 14px;border-radius:16px;
+  background:rgba(14,8,38,.86);border:1.5px solid rgba(255,180,90,.5);font-weight:700;font-size:14px;line-height:1.25;text-align:center;color:#ffe9c4;
+  opacity:0;transition:opacity .25s,transform .25s;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast b{color:#ffb35c;letter-spacing:.1em}
+
+/* ---------- screens ---------- */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:calc(var(--sat) + 46px) 20px calc(var(--sab) + 34px);text-align:center;pointer-events:auto;touch-action:none;
+  background:linear-gradient(180deg,rgba(11,6,32,.28) 0%,rgba(11,6,32,0) 38%,rgba(11,6,32,0) 58%,rgba(11,6,32,.66) 100%);
+  animation:fadeIn .45s ease-out}
+.screen[hidden],#hud[hidden],#bossBar[hidden]{display:none}
+.dim{background:rgba(8,4,26,.74)}
+#title{padding-top:calc(var(--sat) + 12px)}
+.kicker{font-weight:800;font-size:11px;letter-spacing:.42em;color:rgba(255,244,214,.72)}
+.kicker.sub{font-size:14px;text-shadow:0 0 16px rgba(91,227,255,.9);margin-bottom:2px}
+.logo{font-family:var(--disp);font-weight:900;line-height:.82;letter-spacing:.02em;transform:rotate(-4deg);margin:10px 0 4px}
+.logo span{display:block;background:linear-gradient(180deg,#fff0b8 0%,#ffb238 38%,#ff6a12 72%,#d9340b 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #2a0d08;
+  filter:drop-shadow(0 4px 0 #2a0d08) drop-shadow(0 0 22px rgba(255,120,30,.75))}
+.logo .l1{font-size:clamp(40px,min(15.2vw,15vh),128px)}
+.logo .l2{font-size:clamp(26px,min(10.6vw,10.4vh),90px);letter-spacing:.12em;margin-top:4px}
+.sub{font-weight:900;font-size:clamp(14px,4.2vw,24px);letter-spacing:.46em;color:var(--cyan);text-shadow:0 0 16px rgba(91,227,255,.9);margin-left:.46em}
+h2.head{font-family:var(--disp);font-weight:900;font-size:clamp(40px,13vw,92px);line-height:.9;letter-spacing:.03em;color:var(--cream);
+  text-shadow:0 4px 0 var(--pump),0 0 34px rgba(255,106,18,.8)}
+.bottom{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.tap{font-family:var(--disp);font-weight:900;font-size:clamp(22px,7vw,38px);letter-spacing:.16em;color:var(--cream);
+  text-shadow:0 0 20px rgba(255,180,80,.95),0 3px 0 #7a2a06;animation:tapPulse 1.3s ease-in-out infinite}
+.tips{font-weight:700;font-size:13px;line-height:1.5;letter-spacing:.04em;color:rgba(255,244,214,.82);text-shadow:0 1px 3px #000}
+.bestline{font-weight:800;font-size:13px;letter-spacing:.3em;color:var(--orange);margin-top:auto;padding-top:22px}
+#title .bottom{min-height:290px}
+.bestline b{font-size:19px;letter-spacing:.06em;color:var(--cream);margin-left:6px}
+.stats{display:flex;gap:26px;justify-content:center}
+.stats div{display:flex;flex-direction:column;align-items:center}
+.stats span{font-weight:800;font-size:10px;letter-spacing:.28em;color:rgba(255,244,214,.62)}
+.stats b{font-family:var(--disp);font-weight:900;font-size:34px;line-height:1.05;color:var(--cream)}
+.stats b.hot{color:#ffd23f;text-shadow:0 0 18px #ff9b2d}
+.newbest{font-weight:900;font-size:14px;letter-spacing:.34em;color:#ffd23f;animation:tapPulse 1s ease-in-out infinite}
+.btnRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%;max-width:420px}
+.btn{pointer-events:auto;flex:1 1 130px;min-height:54px;padding:12px 14px;border-radius:16px;border:2px solid rgba(255,244,214,.35);cursor:pointer;
+  font-family:var(--disp);font-weight:900;font-size:18px;letter-spacing:.16em;color:var(--cream);background:rgba(30,18,72,.9);white-space:nowrap;
+  box-shadow:0 6px 0 #120a33,0 0 24px rgba(120,90,255,.35);touch-action:none;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #120a33}
+.btn.primary{background:linear-gradient(180deg,#ffa03a,#ff5a0c);border-color:#ffe2a8;color:#2a0d08;box-shadow:0 6px 0 #8a2a05,0 0 28px rgba(255,120,30,.7)}
+
+/* ---------- boot / error ---------- */
+#boot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;
+  padding:24px;background:#0b0620;pointer-events:auto;z-index:20}
+#boot[hidden]{display:none}
+#boot .pump{font-size:54px;line-height:1;animation:bootBob 1.2s ease-in-out infinite;filter:drop-shadow(0 0 22px rgba(255,130,30,.9))}
+#boot h2{font-family:var(--disp);font-weight:900;font-size:26px;letter-spacing:.2em}
+#boot p{font-size:14px;line-height:1.5;max-width:340px;color:rgba(255,244,214,.8)}
+#boot.error{background:#14061a}
+#boot.error h2{color:#ff8a2b}
+#boot.error p b{color:#ffd0a8}
+
+@keyframes bump{50%{transform:scale(1.16);color:#ffd23f}}
+@keyframes comboPop{0%{opacity:0;transform:scale(1.7)}60%{opacity:1;transform:scale(.94)}100%{opacity:1;transform:scale(1)}}
+@keyframes banner{0%{opacity:0;transform:scale(1.7)}12%{opacity:1;transform:scale(1)}78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.92)}}
+@keyframes tapPulse{50%{opacity:.45}}
+@keyframes hintPulse{50%{opacity:.45}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes bootBob{50%{transform:translateY(-10px) rotate(-6deg)}}
+@media (orientation:landscape){
+  #hudTop{align-items:flex-start}
+  #scoreBox{position:absolute;left:62px;top:0;text-align:left}
+  #score{font-size:30px}
+  #waveChip{left:62px;transform:none;top:calc(var(--sat) + 50px)}
+  #status{left:62px;transform:none;top:calc(var(--sat) + 70px)}
+  #powers{left:calc(150px + var(--sal));top:calc(var(--sat) + 8px)}
+  #bossBar{top:calc(var(--sat) + 94px)}
+  #combo{top:34%}
+  #title .bottom{min-height:0}
+  .screen{padding-top:calc(var(--sat) + 22px)}
+  #title{padding-top:calc(var(--sat) + 14px)}
+}
+@media (max-height:560px){ .tips{display:none} .kicker{display:none} #hint{bottom:calc(var(--sab) + 12px);left:auto;right:calc(90px + var(--sar));transform:none} }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+  <div id="vignette" class="layer"></div>
+  <div id="warn" class="layer"></div>
+
+  <div id="hud" class="layer" hidden>
+    <div id="hudTop">
+      <button id="btnPause" class="iconBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
+      <div id="scoreBox"><div id="score">0</div><div id="best">BEST 0</div></div>
+      <button id="btnMute" class="iconBtn" aria-label="Sound"><svg id="icoSoundOn" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-width="2"/></svg><svg id="icoSoundOff" viewBox="0 0 24 24" style="display:none"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke-width="2"/></svg></button>
+    </div>
+    <div id="waveChip">WAVE 1</div>
+    <div id="status"><div id="lives"></div><div id="shieldBar"><i></i></div></div>
+    <div id="powers"></div>
+    <div id="combo"><div class="n">×2</div><div class="t">COMBO</div></div>
+    <div id="bossBar" hidden><div id="bossName"></div><div class="bar"><i></i></div></div>
+    <button id="screechL" class="screech" aria-label="Bat screech"><svg viewBox="0 0 26 22"><path d="M7 6a8 8 0 0 1 0 10M11 3a12 12 0 0 1 0 16M15 1a15 15 0 0 1 0 20"/></svg><span>SCREECH</span></button>
+    <button id="screechR" class="screech" aria-label="Bat screech"><svg viewBox="0 0 26 22"><path d="M7 6a8 8 0 0 1 0 10M11 3a12 12 0 0 1 0 16M15 1a15 15 0 0 1 0 20"/></svg><span>SCREECH</span></button>
+    <div id="floaters" class="layer"></div>
+    <div id="hint"></div>
+  </div>
+
+  <div id="banner"><div class="big"></div><div class="small"></div></div>
+  <div id="toast"></div>
+  <div id="flash" class="layer"></div>
+
+  <div id="title" class="screen" hidden>
+    <div>
+      <div class="kicker sub">MOONLIGHT CARVE</div>
+      <h1 class="logo"><span class="l1">PUMPKIN</span><span class="l2">INVADERS</span></h1>
+    </div>
+    <div class="bottom">
+      <div class="tap">TAP TO FLY</div>
+      <div class="tips">Slide anywhere to steer the bat.<br>You carve while your finger touches.<br>A second finger lets out a <b>SCREECH</b>.</div>
+      <div class="bestline">BEST<b id="titleBest">0</b></div>
+    </div>
+  </div>
+
+  <div id="pause" class="screen dim" hidden>
+    <div><h2 class="head">PAUSED</h2></div>
+    <div class="bottom">
+      <div class="btnRow">
+        <button id="btnResume" class="btn primary">RESUME</button>
+        <button id="btnRestart" class="btn">RESTART</button>
+        <button id="btnSound" class="btn">SOUND ON</button>
+        <button id="btnQuit" class="btn">TITLE</button>
+      </div>
+      <div class="tips">Keys: ← → or A D move · SPACE fire · B screech · P pause</div>
+    </div>
+  </div>
+
+  <div id="gameover" class="screen" hidden>
+    <div><h2 class="head" id="goHead">GAME OVER</h2></div>
+    <div class="bottom">
+      <div id="goBest" class="newbest" hidden>NEW BEST!</div>
+      <div class="stats">
+        <div><span>SCORE</span><b id="goScore">0</b></div>
+        <div><span>WAVE</span><b id="goWave">1</b></div>
+        <div><span>MAX COMBO</span><b id="goCombo">0</b></div>
+      </div>
+      <div class="tap">TAP TO FLY AGAIN</div>
+      <div class="bestline">BEST<b id="goBestVal">0</b></div>
+    </div>
+  </div>
+
+  <div id="boot">
+    <div class="pump">🎃</div>
+    <h2>WAKING THE BATS</h2>
+    <p id="bootMsg">Lighting the lanterns…</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  function fail(msg) {
+    if (window.__gameReady) return;
+    var b = document.getElementById('boot'), m = document.getElementById('bootMsg');
+    if (!b) return;
+    b.hidden = false; b.className = 'error'; m.innerHTML = msg;
+  }
+  window.__bootFail = fail;
+  window.addEventListener('error', function (e) {
+    fail('<b>The game could not start.</b><br>' + (e && e.message ? String(e.message).slice(0, 160) : 'A script failed to load.') + '<br>Check your connection and reload the page.');
+  });
+  window.addEventListener('unhandledrejection', function () {
+    fail('<b>The game could not start.</b><br>The 3D engine did not load. Check your connection and reload the page.');
+  });
+  // If nothing has started after a while (engine blocked, no connection), say so.
+  setTimeout(function () {
+    fail('<b>The game is taking too long to start.</b><br>The 3D engine probably did not download. Check your connection and reload the page.');
+  }, 20000);
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+  document.addEventListener('dblclick', function (e) { e.preventDefault(); });
+})();
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
