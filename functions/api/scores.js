@@ -13,7 +13,7 @@ import { Refusal, reply, sameOrigin, readBody, limit } from '../_shared/http.js'
 //   sol:      up to 800 a pumpkin (x8), 9,600 a boss
 //   glm:      not finished when this was written, so left wide open
 // This list also decides which games have a board: the table takes any name.
-const CEILING = { original: 100e6, opus: 100e6, opus2: 1e9, gemini: 50e6, astra: 50e6, fable: 100e6, sol: 50e6, glm: 1e9, muse: 1e9 };
+const CEILING = { original: 100e6, opus: 100e6, opus2: 1e9, muse2: 1e9, gemini: 50e6, astra: 50e6, fable: 100e6, sol: 50e6, glm: 1e9, muse: 1e9 };
 
 const TOP = 20, SAVES = 10; // SAVES: new scores a minute for one visitor
 
