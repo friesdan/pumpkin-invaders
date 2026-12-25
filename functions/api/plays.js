@@ -5,7 +5,7 @@
 // `visitor` is a random id the device made up for itself. It never leaves this function again.
 import { Refusal, reply, sameOrigin, readBody, limit } from '../_shared/http.js';
 
-const GAMES = ['original', 'opus', 'gemini', 'astra', 'fable', 'sol', 'glm', 'muse'];
+const GAMES = ['original', 'opus', 'opus2', 'gemini', 'astra', 'fable', 'sol', 'glm', 'muse'];
 const SINCE = '2026-12-25';
 const LONGEST = 2 * 60 * 60;   // seconds one 'end' can add; board.js stops a run's clock there too
 const EVENTS = 60;             // a minute for one address: a household of quick restarts, not a script

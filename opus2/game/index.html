@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Pumpkin Invaders: Let the Light Out</title>
+<meta name="description" content="Carve the night open. A Halloween arcade shooter.">
+<meta name="theme-color" content="#0b0620">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎃</text></svg>">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+<link rel="modulepreload" href="./vendor/three.module.min.js">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body data-mode="boot">
+<canvas id="gl"></canvas>
+<div id="stage"></div>
+<div id="ui">
+    <div id="top">
+        <div id="left"><div id="score"></div><div id="combowrap"><i id="combo"></i></div><div id="lives"></div><div id="chips"></div></div>
+        <div id="hour"></div>
+        <button id="btnPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 4.5l3.2.6-.7 14.6-3-.4zM14 5l3.3-.5.2 14.8-3 .6z"/></svg></button>
+    </div>
+    <div id="mult"></div>
+    <div id="boss"><span id="bossname"></span><div><i id="bossbar"></i></div></div>
+    <div id="pops"></div>
+    <div id="say"></div>
+    <div id="banner"></div>
+    <div id="hint"></div>
+    <button id="btnSkip">Skip to night</button>
+    <button id="lantern" aria-label="Release the lantern"><svg viewBox="0 0 40 48"><path class="fr" d="M13 13a7 7 0 0 1 14 0M9 13h22l-2 5H11zM11 41h18l3 5H8zM11 18l-3 23M29 18l3 23"/><path class="fl" d="M20 20c5 6 6 9 6 13a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 2 3-6z"/></svg><em>TAP</em></button>
+</div>
+
+<section id="title" class="screen">
+    <h1 id="logo"></h1>
+    <p id="taphint">Tap to carve</p>
+    <div class="foot">
+        <div id="startfrom"></div>
+        <p id="best"></p>
+        <button id="btnMute" class="mute"></button>
+    </div>
+</section>
+<section id="pause" class="screen">
+    <div id="pausedword"></div>
+    <button class="big" id="btnResume">Keep flying</button>
+    <button class="small" id="btnRestart">Start over</button>
+    <button class="small mute" id="btnMute2"></button>
+    <p class="keys"><span class="touch">Drag to fly, in every direction. Knives throw themselves while you touch. Quick tap or second finger: lantern.</span><span class="desk">Mouse: point, hold to throw, right-click for the lantern.<br>Keys: arrows or WASD, Space, Shift for the lantern. P pauses, M mutes.</span></p>
+</section>
+<section id="over" class="screen">
+    <div id="overword"></div>
+    <p id="overline"></p>
+    <div id="overscore"></div>
+    <p id="overbest"></p>
+    <button class="big" id="btnAgain">Fly again</button>
+    <button class="small" id="btnContinue"></button>
+</section>
+<div id="msg"></div>
+<script>
+// Never leave a black screen: say what went wrong.
+window.__fail = function (t) {
+    var m = document.getElementById('msg');
+    if (!m || document.body.dataset.ready) return;
+    m.textContent = t; m.className = 'show';
+};
+(function () {
+    try {
+        var c = document.createElement('canvas');
+        if (!c.getContext('webgl2')) { window.__noGL = true; window.__fail('This game needs WebGL 2 and this browser has it switched off or missing. Try Safari or Chrome on a newer device.'); }
+    } catch (e) { window.__noGL = true; window.__fail('This game needs WebGL, which is not available here.'); }
+    window.addEventListener('error', function (e) { window.__fail('The pumpkins jammed the door. Please reload. (' + (e.message || 'a file did not load') + ')'); }, true);
+    window.addEventListener('unhandledrejection', function (e) { window.__fail('The pumpkins jammed the door. Please reload. (' + ((e.reason && e.reason.message) || e.reason) + ')'); });
+    setTimeout(function () { window.__fail('Still lighting the candles. If this stays, check your connection and reload.'); }, 9000);
+})();
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
